@@ -164,20 +164,36 @@ export default function Costs() {
           </label>
           {canPriceCsv && (
             <>
-              <button
-                onClick={exportPricesCsv}
-                title={`Export ${storeName} prices as CSV`}
-                className="flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm text-ink-2 hover:bg-surface-3 md:h-11"
-              >
-                <Download size={15} /> <span className="hidden sm:inline">Prices CSV</span>
-              </button>
-              <button
-                onClick={() => priceFileRef.current?.click()}
-                title={`Import prices for ${storeName} from CSV`}
-                className="flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm text-ink-2 hover:bg-surface-3 md:h-11"
-              >
-                <Upload size={15} />
-              </button>
+              {/*
+                One labelled control rather than two loose icons. The import
+                half used to be a bare upload arrow with only a tooltip on it:
+                nothing to read on a phone, where there is no hover, and
+                nothing at all for a screen reader.
+              */}
+              <span className="flex h-10 shrink-0 items-center overflow-hidden rounded-xl border border-line bg-surface md:h-11">
+                <span className="hidden pl-3 pr-1 text-xs font-medium text-muted sm:inline">
+                  Prices CSV
+                </span>
+                <button
+                  onClick={exportPricesCsv}
+                  aria-label={`Export ${storeName} prices as CSV`}
+                  title={`Export ${storeName} prices as CSV`}
+                  className="flex h-full items-center gap-1.5 px-3 text-sm text-ink-2 transition-colors hover:bg-surface-3"
+                >
+                  <Download size={15} />
+                  <span className="text-xs sm:hidden">Export</span>
+                </button>
+                <span aria-hidden className="h-5 w-px bg-line" />
+                <button
+                  onClick={() => priceFileRef.current?.click()}
+                  aria-label={`Import prices for ${storeName} from CSV`}
+                  title={`Import prices for ${storeName} from CSV`}
+                  className="flex h-full items-center gap-1.5 px-3 text-sm text-ink-2 transition-colors hover:bg-surface-3"
+                >
+                  <Upload size={15} />
+                  <span className="text-xs sm:hidden">Import</span>
+                </button>
+              </span>
               <input
                 ref={priceFileRef}
                 type="file"

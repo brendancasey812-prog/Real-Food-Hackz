@@ -1,0 +1,16 @@
+{
+  "//": "Config for the tsc-based tests in scripts/. They live outside the Next build: passing files on the tsc command line while a tsconfig.json exists is an error from TypeScript 6, so each suite compiles through this instead of a long flag list repeated in every npm script.",
+  "compilerOptions": {
+    "outDir": ".test-out",
+    "rootDir": ".",
+    "module": "node18",
+    "moduleResolution": "node16",
+    "target": "es2022",
+    "lib": ["es2022", "dom"],
+    "strict": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true
+  },
+  "include": ["scripts/**/*.ts"]
+}

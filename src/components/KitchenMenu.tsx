@@ -44,9 +44,13 @@ export function KitchenMenu({ context }: { context: "kitchen" | "grocery" }) {
     { label: "Scan receipt (photo)", icon: ScanLine, run: () => setScanning(true) },
     { label: "Scan nutrition label", icon: Sparkles, run: () => setLabelOpen(true) },
     { label: "Fill macros from USDA", icon: BookMarked, run: () => setUsdaOpen(true) },
-    { label: "Export foods (CSV)", icon: Download, run: exportFoodsCsv },
     { label: "Conversions chart", icon: Calculator, run: () => setConvOpen(true) },
-  ];
+    // The two halves of one job, so they sit together at the end. Import
+    // carries a flag rather than a closure: reaching for the file input's ref
+    // belongs in the click handler, not in a list built while rendering.
+    { label: "Export foods (CSV)", icon: Download, run: exportFoodsCsv },
+    { label: "Import foods (CSV)", icon: Upload, pickFile: true },
+  ] as { label: string; icon: typeof Plus; run?: () => void; pickFile?: boolean }[];
 
   return (
     <>
@@ -64,18 +68,16 @@ export function KitchenMenu({ context }: { context: "kitchen" | "grocery" }) {
               {items.map((it) => (
                 <button
                   key={it.label}
-                  onClick={() => { it.run(); setOpen(false); }}
+                  onClick={() => {
+                    if (it.pickFile) csvFileRef.current?.click();
+                    else it.run?.();
+                    setOpen(false);
+                  }}
                   className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm text-ink hover:bg-accent-wash"
                 >
                   <it.icon size={16} className="text-accent-soft" /> {it.label}
                 </button>
               ))}
-              <button
-                onClick={() => { csvFileRef.current?.click(); setOpen(false); }}
-                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm text-ink hover:bg-accent-wash"
-              >
-                <Upload size={16} className="text-accent-soft" /> Import foods (CSV)
-              </button>
             </div>
           </>
         )}

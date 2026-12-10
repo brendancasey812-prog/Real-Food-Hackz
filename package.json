@@ -7,14 +7,15 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:cost": "tsc scripts/cost.test.ts src/lib/cost.ts --outDir .test-out --module commonjs --target es2020 --moduleResolution node --skipLibCheck && node .test-out/scripts/cost.test.js",
-    "test:receipt": "tsc scripts/receipt.test.ts src/lib/receipttext.ts --outDir .test-out --module commonjs --target es2020 --moduleResolution node --skipLibCheck && node .test-out/scripts/receipt.test.js",
-    "test:csv": "tsc scripts/csv.test.ts src/lib/csv.ts src/lib/receipt.ts --outDir .test-out --module commonjs --target es2020 --moduleResolution node --esModuleInterop --skipLibCheck && node .test-out/scripts/csv.test.js",
-    "test:csv-stress": "tsc scripts/csv-stress.test.ts src/lib/csv.ts src/lib/receipt.ts --outDir .test-out --module commonjs --target es2020 --moduleResolution node --esModuleInterop --skipLibCheck && node .test-out/scripts/csv-stress.test.js",
-    "test:foodtable-stress": "tsc scripts/foodtable-stress.test.ts src/lib/foodtable.ts src/lib/recipescan.ts --outDir .test-out --module commonjs --target es2020 --moduleResolution node --esModuleInterop --skipLibCheck && node .test-out/scripts/foodtable-stress.test.js",
-    "test:aiclient": "tsc scripts/aiclient.test.ts src/lib/aiclient.ts --outDir .test-out --module commonjs --target es2020 --moduleResolution node --esModuleInterop --skipLibCheck && node .test-out/scripts/aiclient.test.js",
-    "test:csvio": "tsc scripts/csvio.test.ts src/lib/foodsio.ts src/lib/pricesio.ts --outDir .test-out --module commonjs --target es2020 --moduleResolution node --esModuleInterop --skipLibCheck && node .test-out/scripts/csvio.test.js",
-    "test": "npm run test:cost && npm run test:receipt && npm run test:csv && npm run test:csv-stress && npm run test:foodtable-stress && npm run test:aiclient && npm run test:csvio"
+    "test:cost": "npm run test:build && node .test-out/scripts/cost.test.js",
+    "test:receipt": "npm run test:build && node .test-out/scripts/receipt.test.js",
+    "test:csv": "npm run test:build && node .test-out/scripts/csv.test.js",
+    "test:csv-stress": "npm run test:build && node .test-out/scripts/csv-stress.test.js",
+    "test:foodtable-stress": "npm run test:build && node .test-out/scripts/foodtable-stress.test.js",
+    "test:aiclient": "npm run test:build && node .test-out/scripts/aiclient.test.js",
+    "test:csvio": "npm run test:build && node .test-out/scripts/csvio.test.js",
+    "test": "npm run test:build && node .test-out/scripts/cost.test.js && node .test-out/scripts/receipt.test.js && node .test-out/scripts/csv.test.js && node .test-out/scripts/csv-stress.test.js && node .test-out/scripts/foodtable-stress.test.js && node .test-out/scripts/aiclient.test.js && node .test-out/scripts/csvio.test.js",
+    "test:build": "tsc -p tsconfig.test.json"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.116.0",
