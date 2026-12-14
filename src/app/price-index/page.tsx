@@ -14,6 +14,8 @@ import {
 } from "@/lib/priceindex";
 import { SettingsButton } from "@/components/SettingsButton";
 import { SectionTabs, SHOPPING_TABS } from "@/components/SectionTabs";
+import { WeekBar } from "@/components/WeekBar";
+import { useWeekView } from "@/lib/weekview";
 import { PriceMap } from "@/components/PriceMap";
 
 type View = "today" | "week" | "staples";
@@ -37,13 +39,19 @@ const VIEWS: { key: View; label: string }[] = [
 export default function PriceIndex() {
   const { plan, recipes, foods, stores, prices } = useApp();
   const [view, setView] = useState<View>("week");
+  // The same week the Grocery list is on, so the two tabs never disagree
+  // about which basket is being talked about.
+  const weekOffset = useWeekView((s) => s.weekOffset);
   const [selected, setSelected] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
 
-  const days = useMemo(() => {
-    if (view === "today") return [isoOf(new Date())];
-    return weekDays(addWeeks(new Date(), 0)).map(isoOf);
-  }, [view]);
+  const week = useMemo(() => weekDays(addWeeks(new Date(), weekOffset)), [weekOffset]);
+  // Today means today, whatever week is being browsed; stepping the week
+  // forward and asking for "today" would otherwise mean nothing.
+  const days = useMemo(
+    () => (view === "today" ? [isoOf(new Date())] : week.map(isoOf)),
+    [view, week],
+  );
 
   const meals = useMemo(
     () => (view === "staples" ? [] : plan.filter((m) => days.includes(m.date))),
@@ -102,6 +110,28 @@ export default function PriceIndex() {
         ))}
       </div>
 
+      {view === "week" && (
+        <WeekBar
+          right={
+            <span className="text-muted">
+              {meals.length} {meals.length === 1 ? "meal" : "meals"}
+            </span>
+          }
+        />
+      )}
+
+      {view === "today" && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl card px-4 py-2.5 text-sm">
+          <span className="text-muted">
+            <span className="font-medium text-ink">{format(new Date(), "EEEE")}</span>
+            {", " + format(new Date(), "MMMM d, yyyy")}
+          </span>
+          <span className="text-muted">
+            {meals.length} {meals.length === 1 ? "meal" : "meals"}
+          </span>
+        </div>
+      )}
+
       {isSample ? (
         <p className="mb-4 flex items-start gap-2 rounded-xl border border-warn/40 bg-warn/10 px-3 py-2.5 text-[11px] leading-4 text-warn-soft">
           <TriangleAlert size={13} className="mt-px shrink-0" />
@@ -115,12 +145,9 @@ export default function PriceIndex() {
       ) : (
         <p className="mb-4 text-[11px] leading-4 text-muted">
           {meals.length === 0 ? (
-            <>Nothing planned {view === "today" ? "today" : "this week"} yet.</>
+            <>Nothing planned here yet — add meals on the Meal Plan and they get priced.</>
           ) : (
             <>
-              {meals.length} {meals.length === 1 ? "meal" : "meals"}
-              {view === "week" && ` · week of ${format(weekDays(new Date())[0], "MMM d")}`}
-              {" · "}
               {lines.length} {lines.length === 1 ? "food" : "foods"} to buy, priced from what
               you have recorded at each shop.
             </>
@@ -128,7 +155,16 @@ export default function PriceIndex() {
         </p>
       )}
 
-      <PriceMap ranked={pins} selected={selected} onSelect={pick} />
+      <PriceMap
+        ranked={pins}
+        selected={selected}
+        onSelect={pick}
+        bestId={
+          isSample
+            ? sample[0]?.store.id
+            : (real.rows.find((r) => r.complete && r.over === 0)?.store.id ?? null)
+        }
+      />
 
       <section className="mt-5">
         <div className="mb-2 flex items-baseline justify-between">
@@ -148,7 +184,11 @@ export default function PriceIndex() {
           <Empty text="No shops saved yet — add one on the Stores tab and its prices show up here." />
         ) : lines.length === 0 ? (
           <Empty
-            text={`Nothing planned ${view === "today" ? "today" : "this week"}, so there is nothing to price. Add meals on the Meal Plan.`}
+            text={
+              view === "today"
+                ? "Nothing planned today, so there is nothing to price. Add meals on the Meal Plan."
+                : "Nothing planned this week, so there is nothing to price. Add meals on the Meal Plan."
+            }
           />
         ) : (
           <div className="space-y-2">

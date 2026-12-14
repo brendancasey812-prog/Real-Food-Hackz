@@ -18,11 +18,17 @@ import type { RankedStore } from "@/lib/priceindex";
  * Nothing else on the page reads those numbers.
  */
 export function PriceMap({
-  ranked, selected, onSelect,
+  ranked, selected, onSelect, bestId,
 }: {
   ranked: RankedStore[];
   selected: string | null;
   onSelect: (id: string) => void;
+  /**
+   * Which shop is actually cheapest, named rather than worked out from the
+   * figures. A shop that could only price half the basket also has nothing
+   * over the cheapest, and the map would mark every one of them the winner.
+   */
+  bestId?: string | null;
 }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-line">
@@ -106,7 +112,7 @@ export function PriceMap({
       {/* Pins sit over the drawing, positioned as a share of the frame, so
           they travel with it rather than with anything inside it. */}
       {ranked.map(({ store, total, over }) => {
-        const isBest = over === 0;
+        const isBest = bestId === undefined ? over === 0 : store.id === bestId;
         const on = selected === store.id;
         const pin = isBest
           ? "bg-accent text-on-accent ring-accent-deep"

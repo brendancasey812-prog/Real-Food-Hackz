@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { addWeeks, format } from "date-fns";
-import { ChevronLeft, ChevronRight, Share } from "lucide-react";
+import { Share } from "lucide-react";
 import { useApp, neededQuantities, foodById } from "@/lib/store";
 import { weekDays, isoOf } from "@/lib/week";
 import type { Food } from "@/lib/types";
@@ -13,24 +13,35 @@ import { KitchenMenu } from "@/components/KitchenMenu";
 import { FoodShelves } from "@/components/FoodShelves";
 import { ExportSheet } from "@/components/ExportSheet";
 import { SectionTabs, SHOPPING_TABS } from "@/components/SectionTabs";
+import { WeekBar } from "@/components/WeekBar";
+import { useWeekView } from "@/lib/weekview";
 import { groceryText, groceryCsv, exportName } from "@/lib/exportfile";
 
 export default function Groceries() {
   const { recipes, foods, plan, inventory, manualGroceries, prices, stores, selectedStoreId,
     setInventory, removeManualGrocery } = useApp();
-  const [offset, setOffset] = useState(0);
-  const [checked, setChecked] = useState<Record<string, boolean>>({});
+  const offset = useWeekView((s) => s.weekOffset);
+  /**
+   * What has been ticked off, and which week it was ticked in.
+   *
+   * Tagged rather than cleared by an effect: ticks belong to the week you
+   * made them in, so on any other week they are simply not this render's
+   * ticks — no second pass, and nothing to go stale between the two.
+   */
+  type Snap = { food: Food; buy: number; have: number };
+  const [ticks, setTicks] = useState<{
+    week: number; checked: Record<string, boolean>; bought: Record<string, Snap>;
+  }>({ week: 0, checked: {}, bought: {} });
   // Buying an item clears its shortfall, so it would otherwise vanish mid-shop.
   // Keep a snapshot of what was ticked off so it stays on the shelf, greyed
   // out and undoable, until the week is changed.
-  const [bought, setBought] = useState<Record<string, { food: Food; buy: number; have: number }>>({});
+  const checked = ticks.week === offset ? ticks.checked : {};
+  const bought = ticks.week === offset ? ticks.bought : {};
+  const setTick = (
+    patch: (t: { checked: Record<string, boolean>; bought: Record<string, Snap> })
+      => { checked: Record<string, boolean>; bought: Record<string, Snap> },
+  ) => setTicks({ week: offset, ...patch({ checked, bought }) });
   const [exporting, setExporting] = useState(false);
-
-  const changeWeek = (dir: number) => {
-    setOffset((o) => o + dir);
-    setChecked({});
-    setBought({});
-  };
 
   const days = weekDays(addWeeks(new Date(), offset)).map(isoOf);
   const need = neededQuantities(
@@ -70,17 +81,22 @@ export default function Groceries() {
   const markBought = (foodId: string, have: number, buy: number) => {
     setInventory(foodId, have + buy);
     manualGroceries.filter((m) => m.foodId === foodId).forEach((m) => removeManualGrocery(m.id));
-    setChecked((c) => ({ ...c, [foodId]: true }));
     const food = foodById(foods, foodId);
-    if (food) setBought((bt) => ({ ...bt, [foodId]: { food, buy, have } }));
+    setTick((t) => ({
+      checked: { ...t.checked, [foodId]: true },
+      bought: food ? { ...t.bought, [foodId]: { food, buy, have } } : t.bought,
+    }));
   };
 
   /** Put back what a mis-tap added, and return the item to the list. */
   const undoBought = (foodId: string) => {
     const snap = bought[foodId];
     if (snap) setInventory(foodId, snap.have);
-    setChecked((c) => { const n = { ...c }; delete n[foodId]; return n; });
-    setBought((bt) => { const n = { ...bt }; delete n[foodId]; return n; });
+    setTick((t) => {
+      const c = { ...t.checked }, bt = { ...t.bought };
+      delete c[foodId]; delete bt[foodId];
+      return { checked: c, bought: bt };
+    });
   };
 
   /** The live list plus anything ticked off this session, so nothing jumps. */
@@ -128,22 +144,7 @@ export default function Groceries() {
 
       <SectionTabs tabs={SHOPPING_TABS} />
 
-      <div className="mb-4 flex items-center justify-between rounded-xl card px-4 py-2.5 text-sm">
-        <div className="flex items-center gap-1">
-          <button onClick={() => changeWeek(-1)} className="rounded-lg p-1 hover:bg-surface-3">
-            <ChevronLeft size={16} />
-          </button>
-          <span className="px-1 text-muted">
-            Week of {format(weekDays(addWeeks(new Date(), offset))[0], "MMM d")}
-          </span>
-          <button onClick={() => changeWeek(1)} className="rounded-lg p-1 hover:bg-surface-3">
-            <ChevronRight size={16} />
-          </button>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="text-muted">{totalCals.toLocaleString()} cal</span>
-        </div>
-      </div>
+      <WeekBar right={<span className="text-muted">{totalCals.toLocaleString()} cal</span>} />
 
       {shelfItems.length === 0 && (
         <div className="mb-4 rounded-2xl border border-dashed border-line-2 py-10 text-center text-sm text-muted">
