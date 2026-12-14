@@ -340,6 +340,14 @@ export interface AppData {
    */
   tilesPerRow?: number | null;
   /**
+   * How lists of things are laid out, everywhere the app shows a lot of them.
+   *
+   * "grid" is the squircle grid and the recipe cards; "inline" is a plain list
+   * of rows, which reads faster when you are scanning names rather than
+   * browsing pictures. Absent means grid, which is what the app always did.
+   */
+  layout?: "grid" | "inline";
+  /**
    * How Meal Plan V2 draws each meal card: a large photo, plain text, or a
    * category emoji. Absent means "photo" — the tab's default, most visual
    * look.

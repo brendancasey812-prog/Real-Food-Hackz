@@ -107,6 +107,77 @@ export function TileGrid({
   );
 }
 
+/**
+ * The same food as a line rather than a tile.
+ *
+ * A grid of squircles is good for browsing and bad for reading: twelve of them
+ * is a picture, and what you often want is a list you can run your eye down,
+ * with the names left-aligned and the numbers in a column. Same props as
+ * AppTile, same data, same tap target — only the shape differs, so a tab can
+ * offer both and nothing below has to know which is on.
+ */
+export function AppRow({
+  name, value, unit, sub, tone = "accent", tint, selected = false,
+  dimmed = false, strike = false, disabled = false, onClick, ariaLabel, corner
+}: {
+  name: string;
+  value: React.ReactNode;
+  unit?: React.ReactNode;
+  sub?: React.ReactNode;
+  tone?: TileTone;
+  tint: string;
+  selected?: boolean;
+  dimmed?: boolean;
+  strike?: boolean;
+  disabled?: boolean;
+  onClick?: () => void;
+  ariaLabel?: string;
+  corner?: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <button
+        onClick={onClick}
+        disabled={disabled}
+        aria-label={ariaLabel}
+        aria-pressed={selected || undefined}
+        className={`flex min-w-0 flex-1 items-center gap-3 rounded-xl border px-3 py-2 text-left transition-colors ${
+          selected ? "border-accent bg-accent-wash" : "border-line bg-page hover:bg-surface-3"
+        } ${disabled ? "cursor-not-allowed opacity-40" : ""}`}
+      >
+        {/* A small swatch keeps the shelf's colour coding, which is how you
+            find the protein among the produce at a glance. */}
+        <span
+          className={`h-7 w-7 shrink-0 rounded-lg bg-gradient-to-br ring-1 ${tint} ${
+            dimmed ? "opacity-50" : ""
+          }`}
+        />
+        <span className="min-w-0 flex-1">
+          <span
+            className={`block truncate text-sm font-medium ${
+              strike ? "text-muted line-through" : dimmed ? "text-muted" : "text-ink"
+            }`}
+          >
+            {name}
+          </span>
+          {sub != null && (
+            <span className="block truncate text-[11px] tabular-nums text-muted">{sub}</span>
+          )}
+        </span>
+        <span className="shrink-0 text-right">
+          <span className={`block text-sm font-semibold tabular-nums ${TONE_TEXT[tone]}`}>
+            {value}
+          </span>
+          {unit != null && (
+            <span className="block text-[10px] uppercase tracking-wide text-muted">{unit}</span>
+          )}
+        </span>
+      </button>
+      {corner && <div className="shrink-0">{corner}</div>}
+    </div>
+  );
+}
+
 export type TileTone = "accent" | "muted" | "warn" | "danger";
 
 const TONE_TEXT: Record<TileTone, string> = {

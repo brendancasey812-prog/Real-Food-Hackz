@@ -62,6 +62,8 @@ interface AppState extends AppData {
   moveFood: (foodId: string, delta: -1 | 1) => void;
   /** How many foods per shelf row; null lets the screen decide. */
   setTilesPerRow: (n: number | null) => void;
+  /** Grid of tiles and cards, or a plain list of rows. */
+  setLayout: (l: "grid" | "inline") => void;
   /** How Meal Plan V2 draws each card: photo, text, or emoji. */
   setMealCardStyle: (style: MealCardStyle) => void;
   addRecipe: (recipe: Recipe, newFoods?: Food[]) => void;
@@ -166,6 +168,8 @@ export const useApp = create<AppState>()(
 
       setTilesPerRow: (n) =>
         set({ tilesPerRow: n == null ? null : Math.max(1, Math.min(12, Math.round(n))) }),
+
+      setLayout: (layout) => set({ layout }),
 
       setMealCardStyle: (style) => set({ mealCardStyle: style }),
 

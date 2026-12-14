@@ -2,13 +2,16 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Search, X, ArrowLeft, ArrowRight, MoveHorizontal, ListChecks, ChefHat, Check } from "lucide-react";
+import {
+  Search, X, ArrowLeft, ArrowRight, MoveHorizontal, ListChecks, ChefHat, Check,
+  LayoutGrid, Rows3,
+} from "lucide-react";
 import { useApp } from "@/lib/store";
 import { FOOD_CATEGORIES, byShelfOrder } from "@/lib/foodcat";
 import { gramsForFood } from "@/lib/usda";
 import { fmtQty, pluralUnit, unitLabel, pricePerBuyUnit } from "@/lib/units";
 import { fmtMoney, fmtMoneyShort, priceFor, BASE_STORE_ID, type ResolvedPrice } from "@/lib/cost";
-import { Appliance, Shelf, TileGrid, AppTile, TileTick, CATEGORY_TINT } from "./shelf";
+import { Appliance, Shelf, TileGrid, AppTile, AppRow, TileTick, CATEGORY_TINT } from "./shelf";
 import { FoodSheet } from "./FoodSheet";
 import { EditItemsSheet } from "./EditItems";
 import { RecipeBuilderSheet } from "./RecipeBuilderSheet";
@@ -51,7 +54,7 @@ export function FoodShelves({
   onTick?: (food: Food) => void;
 }) {
   const { inventory, setInventory, prices, selectedStoreId, moveFood,
-    tilesPerRow, setTilesPerRow } = useApp();
+    tilesPerRow, setTilesPerRow, layout, setLayout } = useApp();
   const [arranging, setArranging] = useState(false);
   const [editingItems, setEditingItems] = useState(false);
   const [zone, setZone] = useState<Location | "all">("all");
@@ -76,6 +79,7 @@ export function FoodShelves({
     return () => clearTimeout(t);
   }, [saved]);
 
+  const inline = (layout ?? "grid") === "inline";
   const q = query.trim().toLowerCase();
   const qtyOf = (id: string) => inventory.find((i) => i.foodId === id)?.quantity ?? 0;
   const buy = (id: string) => buyOf?.(id) ?? 0;
@@ -147,7 +151,12 @@ export function FoodShelves({
           ))}
         </div>
 
-        <PerRow value={tilesPerRow ?? null} onChange={setTilesPerRow} />
+        <LayoutPicker
+          layout={layout ?? "grid"}
+          onLayout={setLayout}
+          perRow={tilesPerRow ?? null}
+          onPerRow={setTilesPerRow}
+        />
       </div>
 
         <div className="flex items-center gap-2">
@@ -224,9 +233,10 @@ export function FoodShelves({
               open={isOpen(g.key)}
               onToggle={() => toggleOpen(g.key)}
             >
-              <TileGrid columns={tilesPerRow ?? null}>
+              <Layout inline={inline} columns={tilesPerRow ?? null}>
                 {g.foods.map((f, idx) => (
                   <FoodTile
+                    inline={inline}
                     key={f.id}
                     food={f}
                     mode={mode}
@@ -247,7 +257,7 @@ export function FoodShelves({
                     }
                   />
                 ))}
-              </TileGrid>
+              </Layout>
             </Shelf>
           ))
         )}
@@ -340,7 +350,8 @@ function PickSwitch({ on, onChange }: { on: boolean; onChange: (v: boolean) => v
 
 /** One food, showing whichever number this tab is about. */
 function FoodTile({
-  food: f, mode, have, buy, price, grams, baseStore, done, picking, picked, onOpen, onTick, arrange
+  food: f, mode, have, buy, price, grams, baseStore, done, picking, picked,
+  onOpen, onTick, arrange, inline = false
 }: {
   food: Food;
   mode: ShelfMode;
@@ -357,7 +368,12 @@ function FoodTile({
   onTick?: () => void;
   /** Present while the shelf is being rearranged. */
   arrange?: { first: boolean; last: boolean; onMove: (delta: -1 | 1) => void };
+  /** Draw as a line rather than a tile. Everything else is identical. */
+  inline?: boolean;
 }) {
+  // The two shapes take the same props, so which one is used is the only
+  // decision here — nothing below needs to ask again.
+  const Cell = inline ? AppRow : AppTile;
   const cals = `${Math.round(f.caloriesPerUnit).toLocaleString()} cal / ${unitLabel(f.unit)}`;
   const money = price ? fmtMoney(price.pricePerUnit) : null;
 
@@ -405,7 +421,7 @@ function FoodTile({
     const fromBase = price?.source === "base" && !baseStore;
     const shown = price ? pricePerBuyUnit(price.pricePerUnit, f, grams) : null;
     return (
-      <AppTile
+      <Cell
         name={f.name}
         tint={CATEGORY_TINT[f.category]}
         value={shown ? fmtMoneyShort(shown.amount) : "—"}
@@ -424,7 +440,7 @@ function FoodTile({
   if (mode === "shop") {
     const ask = Math.ceil(buy * 4) / 4;
     return (
-      <AppTile
+      <Cell
         name={f.name}
         tint={CATEGORY_TINT[f.category]}
         value={fmtQty(ask)}
@@ -445,7 +461,7 @@ function FoodTile({
   const empty = have <= 0;
   const short = buy > 0.001;
   return (
-    <AppTile
+    <Cell
       name={f.name}
       tint={CATEGORY_TINT[f.category]}
       value={fmtQty(have)}
@@ -458,6 +474,62 @@ function FoodTile({
       corner={arrows}
       {...asPicker}
     />
+  );
+}
+
+/** Tiles in a grid, or lines in a list — and how wide the grid runs. */
+function Layout({
+  inline, columns, children,
+}: {
+  inline: boolean;
+  columns: number | null;
+  children: React.ReactNode;
+}) {
+  if (inline) return <div className="space-y-1.5">{children}</div>;
+  return <TileGrid columns={columns}>{children}</TileGrid>;
+}
+
+/**
+ * How a shelf is drawn: a grid of tiles, or a plain list of lines.
+ *
+ * The grid is good for browsing and the list is good for reading — twelve
+ * squircles is a picture, twelve lines is something you run your eye down —
+ * and which you want depends on the moment, not on the person, so both are
+ * one tap apart. How many fit on a row is a question only the grid has, so it
+ * disappears with it rather than sitting there doing nothing.
+ */
+function LayoutPicker({
+  layout, onLayout, perRow, onPerRow,
+}: {
+  layout: "grid" | "inline";
+  onLayout: (l: "grid" | "inline") => void;
+  perRow: number | null;
+  onPerRow: (n: number | null) => void;
+}) {
+  const shape = (key: "grid" | "inline", Icon: typeof LayoutGrid, label: string) => (
+    <button
+      key={key}
+      onClick={() => onLayout(key)}
+      aria-pressed={layout === key}
+      title={label}
+      aria-label={label}
+      className={`flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
+        layout === key ? "bg-accent text-on-accent" : "text-muted hover:text-ink"
+      }`}
+    >
+      <Icon size={14} />
+      <span className="hidden sm:inline">{key === "grid" ? "Grid" : "List"}</span>
+    </button>
+  );
+
+  return (
+    <div className="flex shrink-0 flex-wrap items-center gap-2">
+      <span className="flex items-center rounded-xl border border-line bg-surface p-0.5">
+        {shape("grid", LayoutGrid, "Show foods as a grid of tiles")}
+        {shape("inline", Rows3, "Show foods as a list of lines")}
+      </span>
+      {layout === "grid" && <PerRow value={perRow} onChange={onPerRow} />}
+    </div>
   );
 }
 

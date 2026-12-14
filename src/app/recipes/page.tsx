@@ -23,11 +23,14 @@ import { RecipeDetailModal } from "@/components/RecipeDetailModal";
 import type { Food, MealType, Recipe } from "@/lib/types";
 import { SettingsButton } from "@/components/SettingsButton";
 import { PantryFirst } from "@/components/PantryFirst";
+import { RecipeRow } from "@/components/RecipeRow";
+import { LayoutToggle } from "@/components/LayoutToggle";
 import { AddToPlanSheet } from "@/components/AddToPlanSheet";
 import { SingleFoodsTab } from "@/components/SingleFoodsTab";
 
 export default function Cookbook() {
-  const { recipes, foods, inventory, removeRecipe } = useApp();
+  const { recipes, foods, inventory, removeRecipe, layout } = useApp();
+  const inline = (layout ?? "grid") === "inline";
   const [manualOpen, setManualOpen] = useState(false);
   const [editRecipe, setEditRecipe] = useState<Recipe | null>(null);
   const [scanOpen, setScanOpen] = useState(false);
@@ -153,6 +156,10 @@ export default function Cookbook() {
         onOpen={setOpenRecipeId}
       />
 
+      <div className="mb-3 flex justify-end">
+        <LayoutToggle />
+      </div>
+
       <SearchFilterBar
         query={search}
         onQuery={setSearch}
@@ -180,11 +187,19 @@ export default function Cookbook() {
                 <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-normal text-muted">{list.length}</span>
               </button>
               {!isCollapsed && (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {list.map((r) => (tab === "v2"
-                    ? <RecipeCardV2 key={r.id} recipe={r} foods={foods} recipes={recipes} onOpen={() => setOpenRecipeId(r.id)} onEdit={() => setEditRecipe(r)} onRemove={() => removeRecipe(r.id)} />
-                    : <RecipeCard key={r.id} recipe={r} foods={foods} recipes={recipes} onOpen={() => setOpenRecipeId(r.id)} onEdit={() => setEditRecipe(r)} onRemove={() => removeRecipe(r.id)} />
-                  ))}
+                <div className={inline ? "space-y-1.5" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"}>
+                  {list.map((r) => {
+                    const common = {
+                      recipe: r, foods, recipes,
+                      onOpen: () => setOpenRecipeId(r.id),
+                      onEdit: () => setEditRecipe(r),
+                      onRemove: () => removeRecipe(r.id),
+                    };
+                    if (inline) return <RecipeRow key={r.id} {...common} />;
+                    return tab === "v2"
+                      ? <RecipeCardV2 key={r.id} {...common} />
+                      : <RecipeCard key={r.id} {...common} />;
+                  })}
                 </div>
               )}
             </section>
