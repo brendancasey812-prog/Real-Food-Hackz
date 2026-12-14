@@ -39,7 +39,7 @@ const nav = [
   { href: "/", label: "Dashboard", short: "Home", icon: LayoutDashboard, owns: [] as string[] },
   { href: "/planner", label: "Meal Plan", short: "Plan", icon: CalendarDays, owns: [] },
   { href: "/recipes", label: "Cookbook", short: "Cookbook", icon: BookOpen, owns: [] },
-  { href: "/groceries", label: "Groceries", short: "Grocery", icon: ShoppingCart, owns: ["/stores"] },
+  { href: "/groceries", label: "Groceries", short: "Grocery", icon: ShoppingCart, owns: ["/stores", "/price-index"] },
   { href: "/kitchen", label: "Food Tracker", short: "Food", icon: Refrigerator, owns: ["/costs"] },
 ];
 
