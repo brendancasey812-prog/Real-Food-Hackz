@@ -22,11 +22,12 @@ import { RecipeCardV2 } from "@/components/RecipeCardV2";
 import { RecipeDetailModal } from "@/components/RecipeDetailModal";
 import type { Food, MealType, Recipe } from "@/lib/types";
 import { SettingsButton } from "@/components/SettingsButton";
+import { PantryFirst } from "@/components/PantryFirst";
 import { AddToPlanSheet } from "@/components/AddToPlanSheet";
 import { SingleFoodsTab } from "@/components/SingleFoodsTab";
 
 export default function Cookbook() {
-  const { recipes, foods, removeRecipe } = useApp();
+  const { recipes, foods, inventory, removeRecipe } = useApp();
   const [manualOpen, setManualOpen] = useState(false);
   const [editRecipe, setEditRecipe] = useState<Recipe | null>(null);
   const [scanOpen, setScanOpen] = useState(false);
@@ -144,6 +145,14 @@ export default function Cookbook() {
       </div>
 
       {tab === "fruit" ? <SingleFoodsTab /> : <>
+      {/* What the fridge can cook, before the list of everything you know */}
+      <PantryFirst
+        recipes={cookbook}
+        allRecipes={recipes}
+        inventory={inventory}
+        onOpen={setOpenRecipeId}
+      />
+
       <SearchFilterBar
         query={search}
         onQuery={setSearch}
