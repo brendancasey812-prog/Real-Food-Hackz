@@ -274,6 +274,27 @@ export type PriceSourceId = "kroger" | "manual" | "base";
  * reported it. Cached rather than re-fetched, and kept separate from `Price`
  * so a lookup never silently overwrites a number you set yourself.
  */
+/**
+ * A price, as it stood at a moment.
+ *
+ * `Price` holds only what a thing costs now — writing a new one threw the old
+ * one away, so the question "is beef dearer than it was" had no answer the app
+ * could give. Every change appends one of these instead, which is the only way
+ * a history exists at all: a price not written down when it changed cannot be
+ * recovered later.
+ */
+export interface PriceLogEntry {
+  id: string;
+  storeId: string;
+  foodId: string;
+  /** US dollars per one `unit` of the food, as `Price` records it. */
+  pricePerUnit: number;
+  /** ISO datetime — when the change was recorded, not when the shop set it. */
+  at: string;
+  /** Where the number came from. Absent means it was typed in. */
+  source?: PriceSourceId;
+}
+
 export interface PriceQuote {
   foodId: string;
   /** Normalized ingredient name — no brand, no pack size. */
@@ -327,6 +348,11 @@ export interface AppData {
   prices: Price[];
   /** Cached live-source quotes, refreshed daily rather than per request. */
   priceQuotes: PriceQuote[];
+  /**
+   * Every price change, oldest first. Absent on data saved before the log
+   * existed, which is simply a history that starts when you upgraded.
+   */
+  priceLog?: PriceLogEntry[];
   /** Which store's prices the whole app is costed against. */
   selectedStoreId: string;
   /** Where 'nearby' is measured from. */

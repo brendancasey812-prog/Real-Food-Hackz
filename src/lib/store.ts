@@ -12,6 +12,7 @@ import type {
   MealCardStyle,
   PlannedMeal,
   PriceQuote,
+  PriceLogEntry,
   Recipe,
   ScannedItem,
   Store,
@@ -104,6 +105,28 @@ interface AppState extends AppData {
   /** Merge receipt-scanned items into the kitchen; returns a summary. */
   commitScan: (items: ScannedItem[]) => { merged: number; added: number; skipped: number };
   resetToSeed: () => void;
+}
+
+/** How many changes are kept per food per shop. */
+const LOG_PER_PRICE = 60;
+
+/**
+ * Keep the log from growing without end.
+ *
+ * Only the pair just written is trimmed, so a food priced every week for
+ * years costs nothing to the others. Sixty changes is far more history than
+ * anyone reads and still small enough to sit in a browser's storage with the
+ * rest of the kitchen.
+ */
+function trimLog(
+  log: PriceLogEntry[],
+  storeId: string,
+  foodId: string,
+): PriceLogEntry[] {
+  const mine = log.filter((e) => e.storeId === storeId && e.foodId === foodId);
+  if (mine.length <= LOG_PER_PRICE) return log;
+  const drop = new Set(mine.slice(0, mine.length - LOG_PER_PRICE).map((e) => e.id));
+  return log.filter((e) => !drop.has(e.id));
 }
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -323,20 +346,37 @@ export const useApp = create<AppState>()(
       setPrice: (storeId, foodId, pricePerUnit) =>
         set((s) => {
           const prices = s.prices ?? [];
+          const was = prices.find((pr) => pr.storeId === storeId && pr.foodId === foodId);
           const rest = prices.filter((pr) => !(pr.storeId === storeId && pr.foodId === foodId));
           if (pricePerUnit == null || !Number.isFinite(pricePerUnit) || pricePerUnit < 0) {
             return { prices: rest };
           }
+          const value = Math.round(pricePerUnit * 1e4) / 1e4;
+
+          // Every change is written down as it happens, because this is the
+          // only chance: the row below is about to be overwritten, and a
+          // price nobody recorded when it moved cannot be recovered after.
+          // Typing the same number again is not a change and leaves no entry,
+          // or editing a field would fill the log with its own keystrokes.
+          const changed = !was || was.pricePerUnit !== value;
+          const log = changed
+            ? [
+                ...(s.priceLog ?? []),
+                { id: uid(), storeId, foodId, pricePerUnit: value, at: new Date().toISOString() },
+              ]
+            : (s.priceLog ?? []);
+
           return {
             prices: [
               ...rest,
               {
                 storeId,
                 foodId,
-                pricePerUnit: Math.round(pricePerUnit * 1e4) / 1e4,
+                pricePerUnit: value,
                 updatedAt: new Date().toISOString().slice(0, 10)
               },
-            ]
+            ],
+            priceLog: trimLog(log, storeId, foodId),
           };
         }),
 

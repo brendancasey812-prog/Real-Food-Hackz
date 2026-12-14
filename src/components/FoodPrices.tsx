@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { RotateCcw, Check } from "lucide-react";
 import { useApp } from "@/lib/store";
+import { latestMove, fmtMove, series } from "@/lib/pricelog";
+import { Sparkline } from "./Sparkline";
 import { unitLabel, BUY_UNITS, pricePerOwnUnit, priceInBuyUnit, pricePerBuyUnit } from "@/lib/units";
 import { gramsForFood } from "@/lib/usda";
 import { fmtMoney, pricesForFood, BASE_STORE_ID } from "@/lib/cost";
@@ -19,7 +21,8 @@ import type { Food } from "@/lib/types";
  * whole point of keeping more than one.
  */
 export function FoodPrices({ food }: { food: Food }) {
-  const { stores, prices, setPrice, updateFood } = useApp();
+  const { stores, prices, setPrice, updateFood, priceLog } = useApp();
+  const log = priceLog ?? [];
 
   // Shops price by the pound; kitchens cook by the ounce. Entering a price
   // the way the shelf label reads and converting is the difference between a
@@ -138,6 +141,7 @@ export function FoodPrices({ food }: { food: Food }) {
                 {row.hint && !isCheapest && (
                   <span className="ml-1.5 text-[10px] text-faint">{row.hint}</span>
                 )}
+                <PriceTrend log={log} foodId={food.id} storeId={row.id} />
               </span>
 
               <span className="text-muted">$</span>
@@ -198,5 +202,41 @@ export function FoodPrices({ food }: { food: Food }) {
         </p>
       )}
     </div>
+  );
+}
+
+/**
+ * What this price has done, next to what it is.
+ *
+ * Only shown once there is something to compare against: a price recorded
+ * for the first time has no trend, and drawing a flat line for it would say
+ * something untrue about a thing nobody has watched yet.
+ */
+function PriceTrend({
+  log, foodId, storeId,
+}: {
+  log: import("@/lib/types").PriceLogEntry[];
+  foodId: string;
+  storeId: string;
+}) {
+  const move = latestMove(log, foodId, storeId);
+  const label = fmtMove(move);
+  const points = series(log, foodId, storeId);
+  if (!move || move.count < 2) return null;
+
+  return (
+    <span className="ml-1.5 inline-flex items-center gap-1 align-middle">
+      <Sparkline points={points} rising={(move.change ?? 0) > 0} />
+      {label && (
+        <span
+          className={`text-[10px] font-medium tabular-nums ${
+            (move.change ?? 0) > 0 ? "text-warn-soft" : "text-accent-soft"
+          }`}
+          title={"Was " + move.was?.toFixed(2) + " · " + move.count + " changes recorded"}
+        >
+          {label}
+        </span>
+      )}
+    </span>
   );
 }

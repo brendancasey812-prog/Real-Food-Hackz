@@ -14,9 +14,10 @@
     "test:foodtable-stress": "npm run test:build && node .test-out/scripts/foodtable-stress.test.js",
     "test:aiclient": "npm run test:build && node .test-out/scripts/aiclient.test.js",
     "test:csvio": "npm run test:build && node .test-out/scripts/csvio.test.js",
-    "test": "npm run test:build && node .test-out/scripts/cost.test.js && node .test-out/scripts/receipt.test.js && node .test-out/scripts/pantry.test.js && node .test-out/scripts/csv.test.js && node .test-out/scripts/csv-stress.test.js && node .test-out/scripts/foodtable-stress.test.js && node .test-out/scripts/aiclient.test.js && node .test-out/scripts/csvio.test.js",
+    "test": "npm run test:build && node .test-out/scripts/cost.test.js && node .test-out/scripts/receipt.test.js && node .test-out/scripts/pantry.test.js && node .test-out/scripts/pricelog.test.js && node .test-out/scripts/csv.test.js && node .test-out/scripts/csv-stress.test.js && node .test-out/scripts/foodtable-stress.test.js && node .test-out/scripts/aiclient.test.js && node .test-out/scripts/csvio.test.js",
     "test:build": "tsc -p tsconfig.test.json",
-    "test:pantry": "npm run test:build && node .test-out/scripts/pantry.test.js"
+    "test:pantry": "npm run test:build && node .test-out/scripts/pantry.test.js",
+    "test:pricelog": "npm run test:build && node .test-out/scripts/pricelog.test.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.116.0",
