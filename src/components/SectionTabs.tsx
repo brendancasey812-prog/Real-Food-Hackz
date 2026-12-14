@@ -44,8 +44,9 @@ export const KITCHEN_TABS = [
   { href: "/costs", label: "Prices" },
 ];
 
-/** What to buy, and where you buy it. */
+/** What to buy, where you buy it, and what it costs there. */
 export const SHOPPING_TABS = [
   { href: "/groceries", label: "List" },
   { href: "/stores", label: "Stores" },
+  { href: "/price-index", label: "Price index" },
 ];
