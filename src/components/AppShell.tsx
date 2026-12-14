@@ -8,12 +8,11 @@ import {
   BookOpen,
   CalendarDays,
   ShoppingCart,
-  Refrigerator,
-  DollarSign,
-  MapPin
+  Refrigerator
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { SettingsButton } from "./SettingsButton";
+import { samePath } from "@/lib/route";
 
 /** True only after client hydration — avoids SSR/persisted-store mismatch. */
 function useHydrated() {
@@ -24,15 +23,24 @@ function useHydrated() {
   );
 }
 
-/** `short` is what the phone tab bar uses, where seven labels have to fit. */
+/**
+ * Five sections, not seven tabs.
+ *
+ * Costs and Stores were never subjects of their own: a price is a fact about a
+ * food, and a shop is a fact about shopping. They live under the section they
+ * belong to now, reached by a second row of tabs there, which gets the phone's
+ * tab bar down from seven cramped labels to five legible ones. The pages did
+ * not move — `owns` lists the routes a section covers, so the right tab still
+ * lights up when you are on one of them.
+ *
+ * `short` is what the phone tab bar uses, where the labels have to fit.
+ */
 const nav = [
-  { href: "/", label: "Dashboard", short: "Home", icon: LayoutDashboard },
-  { href: "/planner", label: "Meal Plan", short: "Plan", icon: CalendarDays },
-  { href: "/recipes", label: "Cookbook", short: "Cookbook", icon: BookOpen },
-  { href: "/groceries", label: "Groceries", short: "Grocery", icon: ShoppingCart },
-  { href: "/kitchen", label: "Food Tracker", short: "Food", icon: Refrigerator },
-  { href: "/costs", label: "Costs", short: "Costs", icon: DollarSign },
-  { href: "/stores", label: "Stores", short: "Stores", icon: MapPin },
+  { href: "/", label: "Dashboard", short: "Home", icon: LayoutDashboard, owns: [] as string[] },
+  { href: "/planner", label: "Meal Plan", short: "Plan", icon: CalendarDays, owns: [] },
+  { href: "/recipes", label: "Cookbook", short: "Cookbook", icon: BookOpen, owns: [] },
+  { href: "/groceries", label: "Groceries", short: "Grocery", icon: ShoppingCart, owns: ["/stores"] },
+  { href: "/kitchen", label: "Food Tracker", short: "Food", icon: Refrigerator, owns: ["/costs"] },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -47,8 +55,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Logo />
         </div>
         <nav className="flex flex-col gap-1.5">
-          {nav.map(({ href, label, icon: Icon }) => {
-            const active = pathname === href;
+          {nav.map(({ href, label, icon: Icon, owns }) => {
+            const active = samePath(pathname, href) || owns.some((o) => samePath(pathname, o));
             return (
               <Link
                 key={href}
@@ -104,8 +112,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile bottom tab bar (app format) */}
       <nav className="fixed inset-x-0 bottom-0 z-20 flex border-t border-line bar px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden">
-        {nav.map(({ href, short, label, icon: Icon }) => {
-          const active = pathname === href;
+        {nav.map(({ href, short, label, icon: Icon, owns }) => {
+          const active = samePath(pathname, href) || owns.some((o) => samePath(pathname, o));
           return (
             <Link
               key={href}

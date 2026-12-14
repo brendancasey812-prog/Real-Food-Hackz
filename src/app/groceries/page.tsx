@@ -12,6 +12,7 @@ import { SettingsButton } from "@/components/SettingsButton";
 import { KitchenMenu } from "@/components/KitchenMenu";
 import { FoodShelves } from "@/components/FoodShelves";
 import { ExportSheet } from "@/components/ExportSheet";
+import { SectionTabs, SHOPPING_TABS } from "@/components/SectionTabs";
 import { groceryText, groceryCsv, exportName } from "@/lib/exportfile";
 
 export default function Groceries() {
@@ -124,6 +125,8 @@ export default function Groceries() {
           <SettingsButton className="hidden md:flex" />
         </div>
       </header>
+
+      <SectionTabs tabs={SHOPPING_TABS} />
 
       <div className="mb-4 flex items-center justify-between rounded-xl card px-4 py-2.5 text-sm">
         <div className="flex items-center gap-1">

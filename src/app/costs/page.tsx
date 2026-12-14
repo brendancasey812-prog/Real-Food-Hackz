@@ -19,6 +19,7 @@ import {
 import { SettingsButton } from "@/components/SettingsButton";
 import { KitchenMenu } from "@/components/KitchenMenu";
 import { FoodShelves } from "@/components/FoodShelves";
+import { SectionTabs, KITCHEN_TABS } from "@/components/SectionTabs";
 import { pricePerBuyUnit } from "@/lib/units";
 import { gramsForFood } from "@/lib/usda";
 import { pricesToCsv, csvToPrices } from "@/lib/pricesio";
@@ -207,6 +208,8 @@ export default function Costs() {
           <SettingsButton className="hidden md:flex" />
         </div>
       </header>
+
+      <SectionTabs tabs={KITCHEN_TABS} />
 
       {priceImportMsg && (
         <p className="mb-4 rounded-xl border border-accent/30 bg-accent-wash px-3 py-2 text-sm text-accent-soft">

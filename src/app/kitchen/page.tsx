@@ -3,6 +3,7 @@
 import { SettingsButton } from "@/components/SettingsButton";
 import { KitchenMenu } from "@/components/KitchenMenu";
 import { Fridge } from "@/components/Fridge";
+import { SectionTabs, KITCHEN_TABS } from "@/components/SectionTabs";
 
 export default function Kitchen() {
   return (
@@ -20,6 +21,8 @@ export default function Kitchen() {
           <SettingsButton className="hidden md:flex" />
         </div>
       </header>
+
+      <SectionTabs tabs={KITCHEN_TABS} />
 
       <Fridge />
     </div>

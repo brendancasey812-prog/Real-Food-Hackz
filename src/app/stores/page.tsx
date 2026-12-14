@@ -18,6 +18,7 @@ import type { MapMarker } from "@/components/StoreMap";
 import { SettingsButton } from "@/components/SettingsButton";
 import { PriceMapper } from "@/components/PriceMapper";
 import { LivePricingLookup } from "@/components/LivePricingLookup";
+import { SectionTabs, SHOPPING_TABS } from "@/components/SectionTabs";
 
 // Leaflet is browser-only; keep it out of the export's prerender pass entirely.
 const StoreMap = dynamic(() => import("@/components/StoreMap").then((m) => m.StoreMap), {
@@ -245,6 +246,8 @@ export default function Stores() {
         </div>
         <SettingsButton className="hidden md:flex" />
       </header>
+
+      <SectionTabs tabs={SHOPPING_TABS} />
 
       {/* --- Map at the top --- */}
       <StoreMap markers={markers} origin={origin} onMarkerClick={onMarker} />
