@@ -15,10 +15,11 @@ import {
   getHours,
   getMinutes
 } from "date-fns";
-import { ChevronLeft, ChevronRight, ChevronDown, Plus, X, CalendarDays, Search, CalendarPlus, UtensilsCrossed, Eraser, Share, Wand2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronDown, Plus, X, CalendarDays, Search, CalendarPlus, UtensilsCrossed, Eraser, Share, Wand2, CalendarCheck } from "lucide-react";
 import { useApp, recipeTotalsPerServing, recipeCaloriesPerServing, newId } from "@/lib/store";
 import { recipeCostPerServing } from "@/lib/cost";
-import { weekDays, weekLabel, isoOf, monthGrid, MEAL_ORDER, MEAL_LABEL } from "@/lib/week";
+import { weekDays, weekLabel, isoOf, mondayIndex, monthGrid, MEAL_ORDER, MEAL_LABEL } from "@/lib/week";
+import { USUAL_WEEK } from "@/lib/seed";
 import {
   MEAL_COLOR, EVENT_COLOR, mealStart, mealEnd, snapHour,
   START_HOUR, END_HOUR, HOUR_PX, formatHour, clockLabel
@@ -59,6 +60,9 @@ export default function Planner() {
   const [mealFilter, setMealFilter] = useState("all");
   const [exporting, setExporting] = useState(false);
   const [creatingPlan, setCreatingPlan] = useState(false);
+  const [confirmUsual, setConfirmUsual] = useState<
+    { fills: { date: string; mealType: MealType; recipeId: string }[]; scope: string } | null
+  >(null);
   const [tab, setTab] = useState<"classic" | "v2">("classic");
   const q = search.trim().toLowerCase();
 
@@ -103,6 +107,29 @@ export default function Planner() {
       );
   };
 
+  /**
+   * What stamping the usual week onto the week on screen would add: every
+   * slot the usual week names that this week has nothing in yet. A slot
+   * already planned is left exactly as it is, so this never overwrites a
+   * meal you chose — it only fills the gaps.
+   */
+  const usualWeekFills = () => {
+    const fills: { date: string; mealType: MealType; recipeId: string }[] = [];
+    for (const d of weekDays(anchor)) {
+      const iso = isoOf(d);
+      const day = USUAL_WEEK[mondayIndex(d)];
+      if (!day) continue;
+      for (const mealType of MEAL_ORDER) {
+        const recipeId = day[mealType];
+        if (!recipeId) continue;
+        if (!recipes.some((r) => r.id === recipeId)) continue;
+        if (plan.some((m) => m.date === iso && m.mealType === mealType)) continue;
+        fills.push({ date: iso, mealType, recipeId });
+      }
+    }
+    return fills;
+  };
+
   const dayMeals = (iso: string) => plan.filter((m) => m.date === iso);
   const dayEvents = (iso: string) => (events ?? []).filter((e) => e.date === iso);
   const openDay = (d: Date) => { setAnchor(d); setView("day"); };
@@ -144,6 +171,17 @@ export default function Planner() {
           className="flex items-center gap-1.5 rounded-lg bg-gradient-to-b from-accent to-accent-deep px-3.5 py-1.5 text-sm font-medium text-on-accent shadow hover:brightness-110"
         >
           <Wand2 size={15} /> Create Meal Plan
+        </button>
+
+        <button
+          onClick={() => {
+            const fills = usualWeekFills();
+            setConfirmUsual({ fills, scope: weekLabel(anchor) });
+          }}
+          title="Fill this week's empty slots from your usual week"
+          className="flex items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 py-1.5 text-sm font-medium hover:bg-surface-3"
+        >
+          <CalendarCheck size={15} /> Usual Week
         </button>
 
         {tab === "classic" && (
@@ -324,6 +362,36 @@ export default function Planner() {
             setConfirmClear(null);
           }}
           onCancel={() => setConfirmClear(null)}
+        />
+      )}
+
+      {confirmUsual && (
+        <ConfirmDialog
+          title={
+            confirmUsual.fills.length === 0
+              ? "Nothing to fill"
+              : `Fill ${confirmUsual.fills.length} ${confirmUsual.fills.length === 1 ? "slot" : "slots"}?`
+          }
+          message={
+            confirmUsual.fills.length === 0
+              ? `Every slot in ${confirmUsual.scope} already has a meal, so your usual week has nothing to add.`
+              : `${confirmUsual.fills.length} empty ${confirmUsual.fills.length === 1 ? "slot" : "slots"} in ${confirmUsual.scope} will be filled from your usual week. Meals you have already planned are left alone.`
+          }
+          confirmLabel={confirmUsual.fills.length === 0 ? "Close" : "Fill the week"}
+          cancelLabel={confirmUsual.fills.length === 0 ? "Cancel" : "Cancel"}
+          onConfirm={() => {
+            for (const f of confirmUsual.fills) {
+              addPlannedMeal({
+                id: newId(),
+                date: f.date,
+                mealType: f.mealType,
+                recipeId: f.recipeId,
+                servings: householdSize,
+              });
+            }
+            setConfirmUsual(null);
+          }}
+          onCancel={() => setConfirmUsual(null)}
         />
       )}
 

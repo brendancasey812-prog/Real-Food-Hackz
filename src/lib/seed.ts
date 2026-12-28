@@ -243,6 +243,7 @@ const recipes: Recipe[] = [
   R("steak-rice-l", "Steak & Rice", [["sirloin", 6], ["whiterice", 1.5]], ["Sear the steak and rest it before slicing.", "Serve over jasmine rice."]),
   R("chicken-naan-l", "Chicken & Naan", [["chicken", 6], ["naan", 1]], ["Grill and slice the chicken.", "Warm the naan.", "Serve together."]),
   R("steak-naan-l", "Steak & Naan", [["sirloin", 6], ["naan", 1]], ["Sear the steak and rest it before slicing.", "Warm the naan.", "Serve together."]),
+  R("chicken-rice-l", "Chicken & Rice", [["chicken", 6], ["whiterice", 1.5]], ["Grill and slice the chicken.", "Serve over jasmine rice."]),
   R("chicken-noodles-l", "Chicken & Noodles", [["chicken", 6], ["spaghetti", 4]], ["Grill and slice the chicken.", "Boil the noodles until al dente.", "Toss together."]),
   R("steak-noodles-l", "Steak & Noodles", [["sirloin", 6], ["spaghetti", 4]], ["Sear the steak and rest it before slicing.", "Boil the noodles until al dente.", "Toss together."]),
 
@@ -305,16 +306,27 @@ const recipes: Recipe[] = [
   },
 ];
 
-// Which recipe fills each meal slot, per weekday (Monday = 0 … Sunday = 6).
-const TEMPLATE: Record<number, Record<MealType, string>> = {
-  0: { breakfast: "mon-b", lunch: "mon-l", snack: "mon-s", dinner: "mon-d", extra: "cottagecheese-s" },
-  1: { breakfast: "tue-b", lunch: "tue-l", snack: "jerky-s", dinner: "tue-d", extra: "walnuts-s" },
-  2: { breakfast: "wed-b", lunch: "wed-l", snack: "stringcheese-s", dinner: "wed-d", extra: "greekyogurt-s" },
-  3: { breakfast: "thu-b", lunch: "thu-l", snack: "jerky-s", dinner: "thu-d", extra: "trailmix-s" },
-  // Friday dinner is pizza night, every week.
-  4: { breakfast: "fri-b", lunch: "fri-l", snack: "fruitstrip-s", dinner: "pizza-night-d", extra: "banana-s" },
-  5: { breakfast: "sat-b", lunch: "sat-l", snack: "nuts-s", dinner: "sat-d", extra: "jerky-s" },
-  6: { breakfast: "sun-b", lunch: "sun-l", snack: "granola-s", dinner: "sun-d", extra: "fruitstrip-s" }
+/**
+ * The usual week: which recipe fills each slot, per weekday (Monday = 0 …
+ * Sunday = 6). Built from the meals this kitchen actually cooks, not the
+ * sample menu — those stay in the Cookbook to pick from, they just are not
+ * what a week defaults to.
+ *
+ * Weekday lunches are the plates that travel and reheat (rice, naan,
+ * noodles); the salads sit at the weekend, and the cook-at-home
+ * meat-starch-veg plates are dinners. Friday dinner is pizza.
+ *
+ * Exported because the planner stamps it onto a chosen week, and seedPlan
+ * lays it down for a fresh install.
+ */
+export const USUAL_WEEK: Record<number, Record<MealType, string>> = {
+  0: { breakfast: "overnight-oats",  lunch: "chicken-rice-l",    snack: "jerky-s",      dinner: "chicken-potato-greenbeans-d",   extra: "cottagecheese-s" },
+  1: { breakfast: "berries-yogurt-b", lunch: "steak-noodles-l",  snack: "apple-s",      dinner: "steak-rice-broccoli-d",         extra: "walnuts-s" },
+  2: { breakfast: "overnight-oats",  lunch: "chicken-naan-l",    snack: "jerky-s",      dinner: "chicken-sweetpotato-cabbage-d", extra: "greekyogurt-s" },
+  3: { breakfast: "berries-yogurt-b", lunch: "steak-rice-l",     snack: "fruitstrip-s", dinner: "beef-potato-cabbage-d",         extra: "trailmix-s" },
+  4: { breakfast: "overnight-oats",  lunch: "chicken-noodles-l", snack: "jerky-s",      dinner: "pizza-night-d",                 extra: "banana-s" },
+  5: { breakfast: "berries-yogurt-b", lunch: "chicken-salad-l",  snack: "nuts-s",       dinner: "chicken-potato-greenbeans-d",   extra: "mon-s" },
+  6: { breakfast: "overnight-oats",  lunch: "steak-salad-l",     snack: "banana-s",     dinner: "steak-rice-broccoli-d",         extra: "fruitstrip-s" }
 };
 
 const MEAL_TYPES: MealType[] = ["breakfast", "lunch", "snack", "dinner", "extra"];
@@ -326,7 +338,7 @@ function seedPlan(): PlannedMeal[] {
   const plan: PlannedMeal[] = [];
   for (let d = start; d <= end; d = addDays(d, 1)) {
     const iso = format(d, "yyyy-MM-dd");
-    const dayTemplate = TEMPLATE[mondayIndex(d)];
+    const dayTemplate = USUAL_WEEK[mondayIndex(d)];
     for (const mealType of MEAL_TYPES) {
       plan.push({
         id: `${iso}-${mealType}`,

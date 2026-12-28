@@ -509,7 +509,7 @@ export const useApp = create<AppState>()(
       name: "mealplan-store-v6",
       // Bump whenever seed content is added that existing data should receive —
       // zustand only runs `migrate` when the stored version differs.
-      version: 11,
+      version: 12,
       // Preserve the user's own data across app updates; only fill in missing
       // defaults and restore items that earlier resets dropped.
       migrate: (persisted) => {
@@ -625,7 +625,7 @@ const SHIPPED_RECIPES = [
   "banana-s", "jerky-s", "fruitstrip-s", "nuts-s",
   "chicken-salad-l", "steak-salad-l", "steak-rice-l",
   "chicken-naan-l", "steak-naan-l",
-  "chicken-noodles-l", "steak-noodles-l",
+  "chicken-rice-l", "chicken-noodles-l", "steak-noodles-l",
   "chicken-potato-greenbeans-d", "steak-rice-broccoli-d",
   "chicken-sweetpotato-cabbage-d", "beef-potato-cabbage-d",
   "pizza-night-d",
