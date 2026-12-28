@@ -509,7 +509,7 @@ export const useApp = create<AppState>()(
       name: "mealplan-store-v6",
       // Bump whenever seed content is added that existing data should receive —
       // zustand only runs `migrate` when the stored version differs.
-      version: 7,
+      version: 8,
       // Preserve the user's own data across app updates; only fill in missing
       // defaults and restore items that earlier resets dropped.
       migrate: (persisted) => {
@@ -537,6 +537,24 @@ export const useApp = create<AppState>()(
         }
         // The spice rack, the aromatics and the door-bin staples that arrived
         // with the "Spices & herbs" shelf.
+        // The jerky stick and fruit strip shipped with estimated nutrition
+        // for one day before the brands were known (Chomps, Solely). Anyone
+        // who loaded the app in that window holds the estimates, so correct
+        // those two outright — they are a day old and were never right.
+        for (const fid of ["jerky", "fruitstrip"]) {
+          const i = foods.findIndex((f) => f.id === fid);
+          const sf = seedData.foods.find((f) => f.id === fid);
+          if (i >= 0 && sf) {
+            foods[i] = {
+              ...foods[i],
+              name: sf.name,
+              caloriesPerUnit: sf.caloriesPerUnit,
+              protein: sf.protein,
+              carbs: sf.carbs,
+              fat: sf.fat,
+            };
+          }
+        }
         // Ingredients the everyday rotation introduced.
         for (const fid of ["jerky", "naan", "cabbage", "fruitstrip"]) {
           if (!foods.some((f) => f.id === fid)) {

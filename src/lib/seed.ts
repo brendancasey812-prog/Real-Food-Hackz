@@ -50,7 +50,7 @@ const foods: Food[] = [
   F("turkeysausage", "Turkey sausage", "each", 65, 6, 1, 4, "fridge"),
   F("shrimp", "Shrimp", "oz", 28, 6.7, 0.2, 0.4, "fridge"),
   F("tuna", "Tuna (canned)", "oz", 42, 9, 0, 1, "pantry"),
-  F("jerky", "Jerky stick", "each", 90, 8, 1, 6, "pantry"),
+  F("jerky", "Chomps beef stick", "each", 100, 10, 0, 7, "pantry"),
   F("greekyogurt", "Greek yogurt", "cup", 150, 23, 9, 0.7, "fridge"),
   F("cottagecheese", "Cottage cheese", "cup", 190, 24, 7, 5, "fridge"),
   F("stringcheese", "String cheese", "each", 80, 7, 1, 6, "fridge"),
@@ -111,7 +111,7 @@ const foods: Food[] = [
   F("grapes", "Grapes", "cup", 104, 1, 27, 0.2, "fridge"),
   F("pineapple", "Pineapple", "cup", 82, 0.9, 22, 0.2, "fridge"),
   F("fruitsalad", "Fruit salad", "cup", 75, 1, 19, 0.2, "fridge"),
-  F("fruitstrip", "Fruit strips", "each", 50, 0.5, 12, 0, "pantry"),
+  F("fruitstrip", "Solely fruit jerky strip", "each", 80, 1, 19, 0, "pantry"),
   F("oj", "Orange juice", "cup", 112, 2, 26, 0.5, "fridge"),
   // Condiments & misc
   F("honey", "Honey", "tbsp", 64, 0, 17, 0, "pantry"),
@@ -326,7 +326,7 @@ const BASE_PRICE: Record<string, number> = {
   beef937: 0.44, groundbeef80: 0.34, sirloin: 0.69, groundturkey: 0.31,
   turkeydeli: 0.62, shrimp: 0.69, tuna: 0.42, tofu: 0.16, cheese: 0.38,
   egg: 0.32, eggwhite: 0.22, stringcheese: 0.45, turkeysausage: 0.75,
-  proteinpowder: 1.1, proteinshake: 2.6, jerky: 1.75,
+  proteinpowder: 1.1, proteinshake: 2.6, jerky: 2.25,
   // Dairy & drinks (per cup)
   greekyogurt: 1.45, cottagecheese: 1.2, milk: 0.28, oatmilk: 0.45,
   oj: 0.55, coffee: 0.25,
@@ -350,7 +350,7 @@ const BASE_PRICE: Record<string, number> = {
   // Fruit
   banana: 0.3, berries: 2.2, apple: 0.85, orange: 0.8, grapes: 1.3,
   pineapple: 1.15, fruitsalad: 1.8, blueberries: 2.4, frozenstrawberries: 0.95,
-  fruitstrip: 1.1,
+  fruitstrip: 2.25,
   // Condiments
   honey: 0.28, salsa: 0.15, yangnyeom: 0.35, soysauce: 0.09, dijon: 0.05,
   ketchup: 0.08,
