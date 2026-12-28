@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { useApp, newId, recipeCaloriesPerServing } from "@/lib/store";
 import { householdSize } from "@/lib/household";
-import { weekDays, isoOf, MEAL_LABEL } from "@/lib/week";
+import { weekDays, weekLabel, isoOf, MEAL_LABEL } from "@/lib/week";
 import { MEAL_COLOR } from "@/lib/mealtime";
 import { recipeEmoji } from "@/lib/foodcat";
 import { fileToThumbnail } from "@/lib/image";
@@ -84,7 +84,7 @@ export function PlannerV2() {
 
   const title = scope === "day"
     ? format(anchor, "EEEE, MMM d, yyyy")
-    : `${format(week[0], "MMM d")} – ${format(week[6], week[0].getMonth() === week[6].getMonth() ? "d" : "MMM d")}, ${format(week[6], "yyyy")}`;
+    : weekLabel(week[0]);
 
   const toggleDay = (iso: string) =>
     setChosenDays((s) => {

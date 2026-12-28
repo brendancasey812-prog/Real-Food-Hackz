@@ -5,15 +5,15 @@ import { mondayIndex } from "./week";
 
 // Which food-type bucket each food id belongs to (groups the Kitchen).
 const CATS: Record<FoodCategory, string[]> = {
-  protein: ["egg", "eggwhite", "chicken", "chickenthigh", "salmon", "whitefish", "beef937", "groundbeef80", "sirloin", "groundturkey", "turkeydeli", "turkeysausage", "shrimp", "tuna", "tofu", "proteinpowder", "proteinshake"],
+  protein: ["egg", "eggwhite", "chicken", "chickenthigh", "salmon", "whitefish", "beef937", "groundbeef80", "sirloin", "groundturkey", "turkeydeli", "turkeysausage", "shrimp", "tuna", "tofu", "proteinpowder", "proteinshake", "jerky"],
   dairy: ["greekyogurt", "cottagecheese", "stringcheese", "cheese", "milk", "oatmilk", "boursin", "mozzarellaballs"],
-  grain: ["oats", "brownrice", "whiterice", "jasminerice", "quinoa", "farro", "wwbread", "wrap", "roll", "crackers", "englishmuffin", "granola", "corntortillas", "spaghetti", "panko"],
+  grain: ["oats", "brownrice", "whiterice", "jasminerice", "quinoa", "farro", "wwbread", "wrap", "roll", "crackers", "englishmuffin", "granola", "corntortillas", "spaghetti", "panko", "naan"],
   starch: ["potato", "sweetpotato"],
   legume: ["blackbeans", "beans", "hummus"],
   nut: ["peanutbutter", "almondbutter", "almonds", "walnuts", "mixednuts", "trailmix"],
   fat: ["oliveoil", "sesameoil", "butter", "avocado"],
-  vegetable: ["broccoli", "spinach", "mushrooms", "peppers", "onion", "shallot", "carrots", "greens", "brussels", "greenbeans", "asparagus", "tomatoes", "rootveg", "arugula", "garlic", "crushedtomatoes"],
-  fruit: ["banana", "berries", "apple", "orange", "grapes", "pineapple", "fruitsalad", "oj", "blueberries", "frozenstrawberries"],
+  vegetable: ["broccoli", "spinach", "mushrooms", "peppers", "onion", "shallot", "carrots", "greens", "brussels", "greenbeans", "asparagus", "tomatoes", "rootveg", "arugula", "garlic", "crushedtomatoes", "cabbage"],
+  fruit: ["banana", "berries", "apple", "orange", "grapes", "pineapple", "fruitsalad", "oj", "blueberries", "frozenstrawberries", "fruitstrip"],
   // Dressings sit here rather than under fats: they live in the door with the
   // other jars, and you reach for them the way you reach for salsa.
   condiment: ["honey", "salsa", "coffee", "yangnyeom", "vinaigrette", "caesar", "soysauce", "dijon", "ketchup"],
@@ -50,6 +50,7 @@ const foods: Food[] = [
   F("turkeysausage", "Turkey sausage", "each", 65, 6, 1, 4, "fridge"),
   F("shrimp", "Shrimp", "oz", 28, 6.7, 0.2, 0.4, "fridge"),
   F("tuna", "Tuna (canned)", "oz", 42, 9, 0, 1, "pantry"),
+  F("jerky", "Jerky stick", "each", 90, 8, 1, 6, "pantry"),
   F("greekyogurt", "Greek yogurt", "cup", 150, 23, 9, 0.7, "fridge"),
   F("cottagecheese", "Cottage cheese", "cup", 190, 24, 7, 5, "fridge"),
   F("stringcheese", "String cheese", "each", 80, 7, 1, 6, "fridge"),
@@ -69,6 +70,7 @@ const foods: Food[] = [
   F("crackers", "Whole-grain crackers", "each", 15, 0.3, 2.5, 0.5, "pantry"),
   F("englishmuffin", "English muffin", "each", 130, 5, 25, 1, "pantry"),
   F("granola", "Granola", "cup", 490, 11, 64, 24, "pantry"),
+  F("naan", "Naan", "each", 260, 9, 45, 5.5, "pantry"),
   F("potato", "Baked potato", "each", 160, 4, 37, 0.2, "pantry"),
   F("sweetpotato", "Sweet potato", "each", 160, 3.6, 37, 0.3, "pantry"),
   F("blackbeans", "Black beans", "cup", 227, 15, 41, 0.9, "pantry"),
@@ -97,6 +99,7 @@ const foods: Food[] = [
   F("greens", "Mixed greens", "cup", 8, 0.5, 1.5, 0.1, "fridge"),
   F("brussels", "Brussels sprouts", "cup", 38, 3, 8, 0.3, "fridge"),
   F("greenbeans", "Green beans", "cup", 31, 1.8, 7, 0.1, "fridge"),
+  F("cabbage", "Cabbage", "cup", 22, 1.1, 5.2, 0.1, "fridge"),
   F("asparagus", "Asparagus", "cup", 27, 3, 5, 0.2, "fridge"),
   F("tomatoes", "Tomatoes", "cup", 32, 1.6, 7, 0.4, "fridge"),
   F("rootveg", "Root vegetables", "cup", 60, 1.5, 14, 0.2, "fridge"),
@@ -108,6 +111,7 @@ const foods: Food[] = [
   F("grapes", "Grapes", "cup", 104, 1, 27, 0.2, "fridge"),
   F("pineapple", "Pineapple", "cup", 82, 0.9, 22, 0.2, "fridge"),
   F("fruitsalad", "Fruit salad", "cup", 75, 1, 19, 0.2, "fridge"),
+  F("fruitstrip", "Fruit strips", "each", 50, 0.5, 12, 0, "pantry"),
   F("oj", "Orange juice", "cup", 112, 2, 26, 0.5, "fridge"),
   // Condiments & misc
   F("honey", "Honey", "tbsp", 64, 0, 17, 0, "pantry"),
@@ -218,6 +222,27 @@ const recipes: Recipe[] = [
   // Restored favorites (single-serving)
   R("overnight-oats", "Berry Overnight Oats", [["oats", 0.5], ["oatmilk", 0.75], ["berries", 0.5], ["honey", 1]], ["Combine oats and oat milk in a jar.", "Top with berries and a drizzle of honey.", "Refrigerate overnight."]),
   R("corn-egg-breakfast", "Corn Tortilla & Egg Breakfast", [["corntortillas", 2], ["egg", 2], ["cheese", 1]], ["Scramble the eggs.", "Warm the corn tortillas.", "Fill with egg and cheese."]),
+
+  // The everyday rotation: two breakfasts, snacks you eat as they are, four
+  // lunches, and dinners built the usual way — a meat, a starch, a green veg.
+  // Berry Overnight Oats above is the other half of the breakfast pair.
+  R("berries-yogurt-b", "Berries & Yogurt", [["greekyogurt", 1], ["berries", 0.75]]),
+
+  R("banana-s", "Banana", [["banana", 1]]),
+  R("jerky-s", "Jerky Stick", [["jerky", 1]]),
+  R("fruitstrip-s", "Fruit Strip", [["fruitstrip", 1]]),
+  R("nuts-s", "Mixed Nuts", [["mixednuts", 1]]),
+
+  R("chicken-salad-l", "Chicken Salad", [["chicken", 6], ["greens", 3], ["tomatoes", 0.5], ["vinaigrette", 1]], ["Grill and slice the chicken.", "Toss greens and tomatoes with vinaigrette.", "Lay the chicken over the top."]),
+  R("steak-salad-l", "Steak Salad", [["sirloin", 6], ["greens", 3], ["tomatoes", 0.5], ["vinaigrette", 1]], ["Sear the steak and rest it before slicing.", "Toss greens and tomatoes with vinaigrette.", "Lay the steak over the top."]),
+  R("steak-rice-l", "Steak & Rice", [["sirloin", 6], ["whiterice", 1.5]], ["Sear the steak and rest it before slicing.", "Serve over jasmine rice."]),
+  R("chicken-naan-l", "Chicken & Naan", [["chicken", 6], ["naan", 1]], ["Grill and slice the chicken.", "Warm the naan.", "Serve together."]),
+  R("steak-naan-l", "Steak & Naan", [["sirloin", 6], ["naan", 1]], ["Sear the steak and rest it before slicing.", "Warm the naan.", "Serve together."]),
+
+  R("chicken-potato-greenbeans-d", "Chicken, Potato & Green Beans", [["chicken", 8], ["potato", 1], ["greenbeans", 1.5]], ["Roast the chicken.", "Bake the potato.", "Steam the green beans."]),
+  R("steak-rice-broccoli-d", "Steak, Rice & Broccoli", [["sirloin", 8], ["whiterice", 1.5], ["broccoli", 1.5]], ["Sear the steak and rest it.", "Steam the broccoli.", "Serve with rice."]),
+  R("chicken-sweetpotato-cabbage-d", "Chicken, Sweet Potato & Cabbage", [["chicken", 8], ["sweetpotato", 1], ["cabbage", 1.5]], ["Roast the chicken.", "Bake the sweet potato.", "Sauté the cabbage until it softens."]),
+  R("beef-potato-cabbage-d", "Ground Beef, Potato & Cabbage", [["beef937", 8], ["potato", 1], ["cabbage", 1.5]], ["Brown the ground beef.", "Bake the potato.", "Sauté the cabbage until it softens."]),
   // A four-serving dinner, so it is written out rather than built by R().
   {
     id: "boursin-pasta-meatballs",
@@ -301,7 +326,7 @@ const BASE_PRICE: Record<string, number> = {
   beef937: 0.44, groundbeef80: 0.34, sirloin: 0.69, groundturkey: 0.31,
   turkeydeli: 0.62, shrimp: 0.69, tuna: 0.42, tofu: 0.16, cheese: 0.38,
   egg: 0.32, eggwhite: 0.22, stringcheese: 0.45, turkeysausage: 0.75,
-  proteinpowder: 1.1, proteinshake: 2.6,
+  proteinpowder: 1.1, proteinshake: 2.6, jerky: 1.75,
   // Dairy & drinks (per cup)
   greekyogurt: 1.45, cottagecheese: 1.2, milk: 0.28, oatmilk: 0.45,
   oj: 0.55, coffee: 0.25,
@@ -309,7 +334,7 @@ const BASE_PRICE: Record<string, number> = {
   oats: 0.55, brownrice: 0.45, whiterice: 0.35, quinoa: 0.95, farro: 0.85,
   granola: 1.3, jasminerice: 0.09, wwbread: 0.22, wrap: 0.55, roll: 0.6,
   crackers: 0.06, englishmuffin: 0.6, corntortillas: 0.14,
-  potato: 0.85, sweetpotato: 0.95, spaghetti: 0.12, panko: 0.9,
+  potato: 0.85, sweetpotato: 0.95, spaghetti: 0.12, panko: 0.9, naan: 1.0,
   // Boursin pasta additions
   boursin: 1.15, crushedtomatoes: 0.08, mozzarellaballs: 0.55,
   // Legumes & nuts
@@ -321,10 +346,11 @@ const BASE_PRICE: Record<string, number> = {
   // Vegetables (per cup)
   broccoli: 0.75, spinach: 0.6, mushrooms: 0.9, peppers: 1.1, onion: 0.5,
   carrots: 0.45, greens: 1.1, brussels: 0.95, greenbeans: 0.7, asparagus: 1.4,
-  tomatoes: 0.95, rootveg: 0.7, arugula: 1.2, garlic: 0.1,
+  tomatoes: 0.95, rootveg: 0.7, arugula: 1.2, garlic: 0.1, cabbage: 0.4,
   // Fruit
   banana: 0.3, berries: 2.2, apple: 0.85, orange: 0.8, grapes: 1.3,
   pineapple: 1.15, fruitsalad: 1.8, blueberries: 2.4, frozenstrawberries: 0.95,
+  fruitstrip: 1.1,
   // Condiments
   honey: 0.28, salsa: 0.15, yangnyeom: 0.35, soysauce: 0.09, dijon: 0.05,
   ketchup: 0.08,

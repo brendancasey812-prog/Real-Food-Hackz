@@ -509,7 +509,7 @@ export const useApp = create<AppState>()(
       name: "mealplan-store-v6",
       // Bump whenever seed content is added that existing data should receive —
       // zustand only runs `migrate` when the stored version differs.
-      version: 6,
+      version: 7,
       // Preserve the user's own data across app updates; only fill in missing
       // defaults and restore items that earlier resets dropped.
       migrate: (persisted) => {
@@ -537,6 +537,13 @@ export const useApp = create<AppState>()(
         }
         // The spice rack, the aromatics and the door-bin staples that arrived
         // with the "Spices & herbs" shelf.
+        // Ingredients the everyday rotation introduced.
+        for (const fid of ["jerky", "naan", "cabbage", "fruitstrip"]) {
+          if (!foods.some((f) => f.id === fid)) {
+            const sf = seedData.foods.find((f) => f.id === fid);
+            if (sf) { foods.push(sf); inventory.push({ foodId: sf.id, quantity: 0 }); }
+          }
+        }
         for (const fid of [
           "shallot", "garlicpowder", "onionpowder", "paprika", "cumin", "chiliflakes",
           "oregano", "italianseasoning", "turmeric", "bayleaf", "vanilla", "basil",
@@ -566,7 +573,16 @@ export const useApp = create<AppState>()(
             foods[i] = { ...f, category: placed.category, location: placed.location };
           }
         }
-        for (const rid of ["overnight-oats", "corn-egg-breakfast", "boursin-pasta-meatballs"]) {
+        for (const rid of [
+          "overnight-oats", "corn-egg-breakfast", "boursin-pasta-meatballs",
+          // The everyday rotation.
+          "berries-yogurt-b",
+          "banana-s", "jerky-s", "fruitstrip-s", "nuts-s",
+          "chicken-salad-l", "steak-salad-l", "steak-rice-l",
+          "chicken-naan-l", "steak-naan-l",
+          "chicken-potato-greenbeans-d", "steak-rice-broccoli-d",
+          "chicken-sweetpotato-cabbage-d", "beef-potato-cabbage-d",
+        ]) {
           if (!recipes.some((r) => r.id === rid)) {
             const sr = seedData.recipes.find((r) => r.id === rid);
             if (sr) recipes.push(sr);

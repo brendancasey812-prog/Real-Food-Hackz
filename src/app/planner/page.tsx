@@ -18,7 +18,7 @@ import {
 import { ChevronLeft, ChevronRight, ChevronDown, Plus, X, CalendarDays, Search, CalendarPlus, UtensilsCrossed, Eraser, Share, Wand2 } from "lucide-react";
 import { useApp, recipeTotalsPerServing, recipeCaloriesPerServing, newId } from "@/lib/store";
 import { recipeCostPerServing } from "@/lib/cost";
-import { weekDays, isoOf, monthGrid, MEAL_ORDER, MEAL_LABEL } from "@/lib/week";
+import { weekDays, weekLabel, isoOf, monthGrid, MEAL_ORDER, MEAL_LABEL } from "@/lib/week";
 import {
   MEAL_COLOR, EVENT_COLOR, mealStart, mealEnd, snapHour,
   START_HOUR, END_HOUR, HOUR_PX, formatHour, clockLabel
@@ -71,11 +71,7 @@ export default function Planner() {
 
   const title = (() => {
     if (view === "day") return format(anchor, "EEEE, MMMM d, yyyy");
-    if (view === "week") {
-      const d = weekDays(anchor);
-      const sameMonth = d[0].getMonth() === d[6].getMonth();
-      return `${format(d[0], "MMM d")} – ${format(d[6], sameMonth ? "d" : "MMM d")}, ${format(d[6], "yyyy")}`;
-    }
+    if (view === "week") return weekLabel(anchor);
     if (view === "month") return format(anchor, "MMMM yyyy");
     return format(anchor, "yyyy");
   })();

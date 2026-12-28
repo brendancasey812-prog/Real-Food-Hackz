@@ -19,6 +19,21 @@ export function isoOf(d: Date) {
   return format(d, ISO);
 }
 
+/**
+ * The "Dec 28 – Jan 3, 2027" heading for a week. A week that crosses New Year
+ * carries both years, since stamping only the Sunday's would date the Monday
+ * to the wrong one.
+ */
+export function weekLabel(ref: Date): string {
+  const d = weekDays(ref);
+  const [first, last] = [d[0], d[6]];
+  if (first.getFullYear() !== last.getFullYear()) {
+    return `${format(first, "MMM d, yyyy")} – ${format(last, "MMM d, yyyy")}`;
+  }
+  const sameMonth = first.getMonth() === last.getMonth();
+  return `${format(first, "MMM d")} – ${format(last, sameMonth ? "d" : "MMM d")}, ${format(last, "yyyy")}`;
+}
+
 /** Monday = 0 … Sunday = 6 (date-fns getDay is Sunday = 0). */
 export function mondayIndex(d: Date): number {
   return (getDay(d) + 6) % 7;
