@@ -5,9 +5,9 @@ import { mondayIndex } from "./week";
 
 // Which food-type bucket each food id belongs to (groups the Kitchen).
 const CATS: Record<FoodCategory, string[]> = {
-  protein: ["egg", "eggwhite", "chicken", "chickenthigh", "salmon", "whitefish", "beef937", "groundbeef80", "sirloin", "groundturkey", "turkeydeli", "turkeysausage", "shrimp", "tuna", "tofu", "proteinpowder", "proteinshake", "jerky"],
-  dairy: ["greekyogurt", "cottagecheese", "stringcheese", "cheese", "milk", "oatmilk", "boursin", "mozzarellaballs"],
-  grain: ["oats", "brownrice", "whiterice", "jasminerice", "quinoa", "farro", "wwbread", "wrap", "roll", "crackers", "englishmuffin", "granola", "corntortillas", "spaghetti", "panko", "naan"],
+  protein: ["egg", "eggwhite", "chicken", "chickenthigh", "salmon", "whitefish", "beef937", "groundbeef80", "sirloin", "groundturkey", "turkeydeli", "turkeysausage", "shrimp", "tuna", "tofu", "proteinpowder", "proteinshake", "jerky", "pepperoni"],
+  dairy: ["greekyogurt", "cottagecheese", "stringcheese", "cheese", "milk", "oatmilk", "boursin", "mozzarellaballs", "mozzarella"],
+  grain: ["oats", "brownrice", "whiterice", "jasminerice", "quinoa", "farro", "wwbread", "wrap", "roll", "crackers", "englishmuffin", "granola", "corntortillas", "spaghetti", "panko", "naan", "pizzadough"],
   starch: ["potato", "sweetpotato"],
   legume: ["blackbeans", "beans", "hummus"],
   nut: ["peanutbutter", "almondbutter", "almonds", "walnuts", "mixednuts", "trailmix"],
@@ -71,6 +71,7 @@ const foods: Food[] = [
   F("englishmuffin", "English muffin", "each", 130, 5, 25, 1, "pantry"),
   F("granola", "Granola", "cup", 490, 11, 64, 24, "pantry"),
   F("naan", "Naan", "each", 260, 9, 45, 5.5, "pantry"),
+  F("pizzadough", "Pizza dough", "oz", 73, 2.6, 14, 0.8, "fridge"),
   F("potato", "Baked potato", "each", 160, 4, 37, 0.2, "pantry"),
   F("sweetpotato", "Sweet potato", "each", 160, 3.6, 37, 0.3, "pantry"),
   F("blackbeans", "Black beans", "cup", 227, 15, 41, 0.9, "pantry"),
@@ -127,6 +128,8 @@ const foods: Food[] = [
   F("boursin", "Boursin cheese", "oz", 120, 2, 1, 13, "fridge"),
   F("crushedtomatoes", "Crushed tomatoes (canned)", "oz", 9, 0.5, 2, 0.1, "pantry"),
   F("mozzarellaballs", "Mozzarella balls", "each", 42, 2.7, 0.3, 3.2, "fridge"),
+  F("mozzarella", "Mozzarella (shredded)", "oz", 85, 6.3, 0.6, 6.3, "fridge"),
+  F("pepperoni", "Pepperoni", "oz", 140, 6, 0, 12.5, "fridge"),
   F("salt", "Salt", "tsp", 0, 0, 0, 0, "pantry"),
   F("blackpepper", "Black pepper", "tsp", 6, 0.2, 1.5, 0.1, "pantry"),
   F("tofu", "Tofu (firm)", "oz", 20, 2.3, 0.6, 1.2, "fridge"),
@@ -243,6 +246,31 @@ const recipes: Recipe[] = [
   R("steak-rice-broccoli-d", "Steak, Rice & Broccoli", [["sirloin", 8], ["whiterice", 1.5], ["broccoli", 1.5]], ["Sear the steak and rest it.", "Steam the broccoli.", "Serve with rice."]),
   R("chicken-sweetpotato-cabbage-d", "Chicken, Sweet Potato & Cabbage", [["chicken", 8], ["sweetpotato", 1], ["cabbage", 1.5]], ["Roast the chicken.", "Bake the sweet potato.", "Sauté the cabbage until it softens."]),
   R("beef-potato-cabbage-d", "Ground Beef, Potato & Cabbage", [["beef937", 8], ["potato", 1], ["cabbage", 1.5]], ["Brown the ground beef.", "Bake the potato.", "Sauté the cabbage until it softens."]),
+
+  // Friday. A whole pizza rather than a portion, so it is written out
+  // rather than built by R(), which only makes single servings.
+  {
+    id: "pizza-night-d",
+    name: "Friday Pizza Night",
+    servings: 8,
+    category: "dinner",
+    ingredients: [
+      { foodId: "pizzadough", quantity: 16 },        // one 1 lb ball
+      { foodId: "crushedtomatoes", quantity: 8 },
+      { foodId: "mozzarella", quantity: 8 },
+      { foodId: "pepperoni", quantity: 3 },
+      { foodId: "oliveoil", quantity: 1 },
+      { foodId: "italianseasoning", quantity: 1 },
+    ],
+    steps: [
+      "Heat the oven as hot as it goes, 500F or higher, with a stone or steel in it if you have one.",
+      "Stretch the dough to a 14-inch round on a floured peel or tray.",
+      "Spread the crushed tomatoes thin, leaving a border for the crust.",
+      "Scatter the mozzarella, then the pepperoni.",
+      "Bake 8-12 minutes, until the crust is blistered and the cheese is browning in spots.",
+      "Brush the crust with olive oil, scatter the seasoning, cut into eight.",
+    ]
+  },
   // A four-serving dinner, so it is written out rather than built by R().
   {
     id: "boursin-pasta-meatballs",
@@ -279,7 +307,8 @@ const TEMPLATE: Record<number, Record<MealType, string>> = {
   1: { breakfast: "tue-b", lunch: "tue-l", snack: "tue-s", dinner: "tue-d", extra: "tue-e" },
   2: { breakfast: "wed-b", lunch: "wed-l", snack: "wed-s", dinner: "wed-d", extra: "wed-e" },
   3: { breakfast: "thu-b", lunch: "thu-l", snack: "thu-s", dinner: "thu-d", extra: "thu-e" },
-  4: { breakfast: "fri-b", lunch: "fri-l", snack: "fri-s", dinner: "fri-d", extra: "fri-e" },
+  // Friday dinner is pizza night, every week.
+  4: { breakfast: "fri-b", lunch: "fri-l", snack: "fri-s", dinner: "pizza-night-d", extra: "fri-e" },
   5: { breakfast: "sat-b", lunch: "sat-l", snack: "sat-s", dinner: "sat-d", extra: "sat-e" },
   6: { breakfast: "sun-b", lunch: "sun-l", snack: "sun-s", dinner: "sun-d", extra: "sun-e" }
 };
@@ -335,8 +364,11 @@ const BASE_PRICE: Record<string, number> = {
   granola: 1.3, jasminerice: 0.09, wwbread: 0.22, wrap: 0.55, roll: 0.6,
   crackers: 0.06, englishmuffin: 0.6, corntortillas: 0.14,
   potato: 0.85, sweetpotato: 0.95, spaghetti: 0.12, panko: 0.9, naan: 1.0,
+  pizzadough: 0.25,
   // Boursin pasta additions
   boursin: 1.15, crushedtomatoes: 0.08, mozzarellaballs: 0.55,
+  // Pizza night
+  mozzarella: 0.4, pepperoni: 0.5,
   // Legumes & nuts
   blackbeans: 0.85, beans: 0.9, hummus: 0.22, peanutbutter: 0.18,
   almondbutter: 0.42, almonds: 0.62, walnuts: 0.75, mixednuts: 0.7, trailmix: 0.55,

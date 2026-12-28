@@ -509,7 +509,7 @@ export const useApp = create<AppState>()(
       name: "mealplan-store-v6",
       // Bump whenever seed content is added that existing data should receive —
       // zustand only runs `migrate` when the stored version differs.
-      version: 8,
+      version: 9,
       // Preserve the user's own data across app updates; only fill in missing
       // defaults and restore items that earlier resets dropped.
       migrate: (persisted) => {
@@ -556,7 +556,11 @@ export const useApp = create<AppState>()(
           }
         }
         // Ingredients the everyday rotation introduced.
-        for (const fid of ["jerky", "naan", "cabbage", "fruitstrip"]) {
+        for (const fid of [
+          "jerky", "naan", "cabbage", "fruitstrip",
+          // Pizza night.
+          "pizzadough", "mozzarella", "pepperoni",
+        ]) {
           if (!foods.some((f) => f.id === fid)) {
             const sf = seedData.foods.find((f) => f.id === fid);
             if (sf) { foods.push(sf); inventory.push({ foodId: sf.id, quantity: 0 }); }
@@ -600,6 +604,7 @@ export const useApp = create<AppState>()(
           "chicken-naan-l", "steak-naan-l",
           "chicken-potato-greenbeans-d", "steak-rice-broccoli-d",
           "chicken-sweetpotato-cabbage-d", "beef-potato-cabbage-d",
+          "pizza-night-d",
         ]) {
           if (!recipes.some((r) => r.id === rid)) {
             const sr = seedData.recipes.find((r) => r.id === rid);

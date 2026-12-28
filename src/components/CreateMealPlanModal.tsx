@@ -5,7 +5,7 @@ import { format } from "date-fns";
 import { X, Wand2, Shuffle, MousePointerClick, ChevronLeft } from "lucide-react";
 import { useApp, newId, recipeCaloriesPerServing } from "@/lib/store";
 import { householdSize } from "@/lib/household";
-import { weekDays, isoOf, MEAL_LABEL, MEAL_CALORIE_SHARE } from "@/lib/week";
+import { weekDays, isoOf, mondayIndex, MEAL_LABEL, MEAL_CALORIE_SHARE } from "@/lib/week";
 import { MEAL_COLOR } from "@/lib/mealtime";
 import { RecipePickerSheet } from "./RecipePickerSheet";
 import type { MealType } from "@/lib/types";
@@ -13,6 +13,16 @@ import type { MealType } from "@/lib/types";
 /** The three sittings a day's plan is built around — snacks are left to the
  *  regular planner, since the wizard is for the meat of the week's plan. */
 const PLAN_MEALS: MealType[] = ["breakfast", "lunch", "dinner"];
+
+/**
+ * Slots that are the same every week, whatever the random fill would
+ * otherwise land on. Keyed by weekday (Monday = 0 … Sunday = 6). You can
+ * still change the slot by hand in the grid — this only decides what it
+ * starts as.
+ */
+const STANDING_MEALS: Record<number, Partial<Record<MealType, string>>> = {
+  4: { dinner: "pizza-night-d" },  // Friday is pizza night
+};
 
 /** iso date -> meal -> recipe id, staged here until "Save to meal plan". */
 type Grid = Record<string, Partial<Record<MealType, string>>>;
@@ -55,6 +65,13 @@ export function CreateMealPlanModal({ anchor, onClose }: { anchor: Date; onClose
     return pool[Math.floor(Math.random() * pool.length)].id;
   };
 
+  /** The standing recipe for this slot if there is one, else a random pick. */
+  const pickFor = (d: Date, meal: MealType): string | undefined => {
+    const standing = STANDING_MEALS[mondayIndex(d)]?.[meal];
+    if (standing && cookbook.some((r) => r.id === standing)) return standing;
+    return pickRandom(meal);
+  };
+
   const startGrid = (fill: boolean) => {
     const g: Grid = {};
     for (const d of days) {
@@ -64,7 +81,7 @@ export function CreateMealPlanModal({ anchor, onClose }: { anchor: Date; onClose
       for (const meal of PLAN_MEALS) {
         const ex = existingMeal(iso, meal);
         if (ex) g[iso][meal] = ex.recipeId;
-        else if (fill) g[iso][meal] = pickRandom(meal);
+        else if (fill) g[iso][meal] = pickFor(d, meal);
       }
     }
     setGrid(g);
@@ -74,10 +91,14 @@ export function CreateMealPlanModal({ anchor, onClose }: { anchor: Date; onClose
   const fillEmptyRandom = () => {
     setGrid((g) => {
       const next: Grid = { ...g };
-      for (const iso of Object.keys(next)) {
+      // Walk the week itself, not the grid's keys, so each day's date is on
+      // hand — a standing slot needs to know which weekday it is filling.
+      for (const d of days) {
+        const iso = isoOf(d);
+        if (!next[iso]) continue;
         for (const meal of PLAN_MEALS) {
           if (!next[iso][meal]) {
-            const pick = pickRandom(meal);
+            const pick = pickFor(d, meal);
             if (pick) next[iso] = { ...next[iso], [meal]: pick };
           }
         }
