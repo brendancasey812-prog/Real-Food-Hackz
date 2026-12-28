@@ -509,73 +509,19 @@ export const useApp = create<AppState>()(
       name: "mealplan-store-v6",
       // Bump whenever seed content is added that existing data should receive —
       // zustand only runs `migrate` when the stored version differs.
-      version: 9,
+      version: 10,
       // Preserve the user's own data across app updates; only fill in missing
       // defaults and restore items that earlier resets dropped.
       migrate: (persisted) => {
         const s = persisted as Partial<AppData> | undefined;
         if (!s || !Array.isArray(s.foods)) return persisted as AppData;
-        const foods = [...(s.foods as Food[])];
-        const inventory = [...(s.inventory ?? [])];
-        const recipes = [...(s.recipes ?? [])];
-        for (const fid of ["frozenstrawberries"]) {
-          if (!foods.some((f) => f.id === fid)) {
-            const sf = seedData.foods.find((f) => f.id === fid);
-            if (sf) { foods.push(sf); inventory.push({ foodId: sf.id, quantity: 2 }); }
-          }
-        }
-        // Ingredients for recipes added after a user's data was created. They
-        // start at zero on hand — a new recipe doesn't mean you have the food.
-        for (const fid of [
-          "spaghetti", "panko", "boursin", "crushedtomatoes", "mozzarellaballs",
-          "salt", "blackpepper",
-        ]) {
-          if (!foods.some((f) => f.id === fid)) {
-            const sf = seedData.foods.find((f) => f.id === fid);
-            if (sf) { foods.push(sf); inventory.push({ foodId: sf.id, quantity: 0 }); }
-          }
-        }
-        // The spice rack, the aromatics and the door-bin staples that arrived
-        // with the "Spices & herbs" shelf.
-        // The jerky stick and fruit strip shipped with estimated nutrition
-        // for one day before the brands were known (Chomps, Solely). Anyone
-        // who loaded the app in that window holds the estimates, so correct
-        // those two outright — they are a day old and were never right.
-        for (const fid of ["jerky", "fruitstrip"]) {
-          const i = foods.findIndex((f) => f.id === fid);
-          const sf = seedData.foods.find((f) => f.id === fid);
-          if (i >= 0 && sf) {
-            foods[i] = {
-              ...foods[i],
-              name: sf.name,
-              caloriesPerUnit: sf.caloriesPerUnit,
-              protein: sf.protein,
-              carbs: sf.carbs,
-              fat: sf.fat,
-            };
-          }
-        }
-        // Ingredients the everyday rotation introduced.
-        for (const fid of [
-          "jerky", "naan", "cabbage", "fruitstrip",
-          // Pizza night.
-          "pizzadough", "mozzarella", "pepperoni",
-        ]) {
-          if (!foods.some((f) => f.id === fid)) {
-            const sf = seedData.foods.find((f) => f.id === fid);
-            if (sf) { foods.push(sf); inventory.push({ foodId: sf.id, quantity: 0 }); }
-          }
-        }
-        for (const fid of [
-          "shallot", "garlicpowder", "onionpowder", "paprika", "cumin", "chiliflakes",
-          "oregano", "italianseasoning", "turmeric", "bayleaf", "vanilla", "basil",
-          "cilantro", "parsley", "ginger", "soysauce", "dijon", "ketchup",
-        ]) {
-          if (!foods.some((f) => f.id === fid)) {
-            const sf = seedData.foods.find((f) => f.id === fid);
-            if (sf) { foods.push(sf); inventory.push({ foodId: sf.id, quantity: 0 }); }
-          }
-        }
+        // Everything the app ships that this copy predates.
+        const { foods: filled, inventory, recipes } = withShippedContent({
+          foods: s.foods as Food[],
+          inventory: s.inventory ?? [],
+          recipes: s.recipes ?? [],
+        });
+        const foods = [...filled];
         // Re-file everything the app itself categorised. Foods we ship know
         // where they belong; foods a receipt invented were only ever placed by
         // its four coarse buckets, so their names get a second reading. A food
@@ -593,22 +539,6 @@ export const useApp = create<AppState>()(
           const placed = classifyByName(f.name);
           if (placed && placed.category !== f.category) {
             foods[i] = { ...f, category: placed.category, location: placed.location };
-          }
-        }
-        for (const rid of [
-          "overnight-oats", "corn-egg-breakfast", "boursin-pasta-meatballs",
-          // The everyday rotation.
-          "berries-yogurt-b",
-          "banana-s", "jerky-s", "fruitstrip-s", "nuts-s",
-          "chicken-salad-l", "steak-salad-l", "steak-rice-l",
-          "chicken-naan-l", "steak-naan-l",
-          "chicken-potato-greenbeans-d", "steak-rice-broccoli-d",
-          "chicken-sweetpotato-cabbage-d", "beef-potato-cabbage-d",
-          "pizza-night-d",
-        ]) {
-          if (!recipes.some((r) => r.id === rid)) {
-            const sr = seedData.recipes.find((r) => r.id === rid);
-            if (sr) recipes.push(sr);
           }
         }
         return {
@@ -642,6 +572,92 @@ export const useApp = create<AppState>()(
     },
   ),
 );
+
+// ---- Shipped content ----
+
+/**
+ * Foods the app has shipped since the first release, with what to put on hand
+ * when one is restored. A new recipe does not mean a full fridge, so these
+ * start at zero — the frozen strawberries are the one exception, restored to
+ * the two bags an early reset dropped.
+ */
+const SHIPPED_FOODS: Record<string, number> = {
+  frozenstrawberries: 2,
+  spaghetti: 0, panko: 0, boursin: 0, crushedtomatoes: 0, mozzarellaballs: 0,
+  salt: 0, blackpepper: 0,
+  shallot: 0, garlicpowder: 0, onionpowder: 0, paprika: 0, cumin: 0,
+  chiliflakes: 0, oregano: 0, italianseasoning: 0, turmeric: 0, bayleaf: 0,
+  vanilla: 0, basil: 0, cilantro: 0, parsley: 0, ginger: 0, soysauce: 0,
+  dijon: 0, ketchup: 0,
+  jerky: 0, naan: 0, cabbage: 0, fruitstrip: 0,
+  pizzadough: 0, mozzarella: 0, pepperoni: 0,
+};
+
+/** Recipes the app has shipped since the first release. */
+const SHIPPED_RECIPES = [
+  "overnight-oats", "corn-egg-breakfast", "boursin-pasta-meatballs",
+  "berries-yogurt-b",
+  "banana-s", "jerky-s", "fruitstrip-s", "nuts-s",
+  "chicken-salad-l", "steak-salad-l", "steak-rice-l",
+  "chicken-naan-l", "steak-naan-l",
+  "chicken-potato-greenbeans-d", "steak-rice-broccoli-d",
+  "chicken-sweetpotato-cabbage-d", "beef-potato-cabbage-d",
+  "pizza-night-d",
+];
+
+/**
+ * These two shipped with estimated nutrition for a day before the brands were
+ * known (Chomps, Solely). Anyone holding a copy saved in that window has the
+ * estimates, so their numbers are taken from the seed rather than kept.
+ */
+const CORRECTED_FOODS = ["jerky", "fruitstrip"];
+
+/**
+ * Put back anything the app ships that a saved copy is missing. Saved data
+ * reaches the store two ways — rehydrated from this device, or pulled from
+ * the cloud on sign-in — and a copy written before a release knows nothing
+ * of what that release added. Without this, cloud data silently rolls the
+ * Cookbook back to whatever it held when it was last written.
+ *
+ * A user's own foods, recipes, quantities and edits are never touched; this
+ * only adds what is absent, and only re-reads the two ids above.
+ */
+export function withShippedContent(
+  data: Pick<AppData, "foods" | "inventory" | "recipes">,
+): Pick<AppData, "foods" | "inventory" | "recipes"> {
+  const foods = [...data.foods];
+  const inventory = [...data.inventory];
+  const recipes = [...data.recipes];
+
+  for (const [fid, quantity] of Object.entries(SHIPPED_FOODS)) {
+    if (foods.some((f) => f.id === fid)) continue;
+    const sf = seedData.foods.find((f) => f.id === fid);
+    if (sf) { foods.push(sf); inventory.push({ foodId: sf.id, quantity }); }
+  }
+
+  for (const fid of CORRECTED_FOODS) {
+    const i = foods.findIndex((f) => f.id === fid);
+    const sf = seedData.foods.find((f) => f.id === fid);
+    if (i >= 0 && sf) {
+      foods[i] = {
+        ...foods[i],
+        name: sf.name,
+        caloriesPerUnit: sf.caloriesPerUnit,
+        protein: sf.protein,
+        carbs: sf.carbs,
+        fat: sf.fat,
+      };
+    }
+  }
+
+  for (const rid of SHIPPED_RECIPES) {
+    if (recipes.some((r) => r.id === rid)) continue;
+    const sr = seedData.recipes.find((r) => r.id === rid);
+    if (sr) recipes.push(sr);
+  }
+
+  return { foods, inventory, recipes };
+}
 
 // ---- Household helpers ----
 
@@ -695,9 +711,18 @@ export function exportData(s: AppState = useApp.getState()): AppData {
 
 /** Replace local data wholesale (used when pulling from the cloud). */
 export function importData(data: Partial<AppData>) {
+  // A cloud copy written before a release knows nothing of what that release
+  // added, and spreading it over the seed would drop the difference. Put the
+  // shipped content back before it reaches the store.
+  const shipped = withShippedContent({
+    foods: data.foods ?? seedData.foods,
+    inventory: data.inventory ?? seedData.inventory,
+    recipes: data.recipes ?? seedData.recipes,
+  });
   useApp.setState({
     ...seedData,
     ...data,
+    ...shipped,
     events: data.events ?? [],
     focusAreas: data.focusAreas ?? seedData.focusAreas,
     householdMode: data.householdMode ?? "individual",
