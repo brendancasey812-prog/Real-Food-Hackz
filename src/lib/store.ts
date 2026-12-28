@@ -509,17 +509,18 @@ export const useApp = create<AppState>()(
       name: "mealplan-store-v6",
       // Bump whenever seed content is added that existing data should receive —
       // zustand only runs `migrate` when the stored version differs.
-      version: 10,
+      version: 11,
       // Preserve the user's own data across app updates; only fill in missing
       // defaults and restore items that earlier resets dropped.
       migrate: (persisted) => {
         const s = persisted as Partial<AppData> | undefined;
         if (!s || !Array.isArray(s.foods)) return persisted as AppData;
         // Everything the app ships that this copy predates.
-        const { foods: filled, inventory, recipes } = withShippedContent({
+        const { foods: filled, inventory, recipes, plan } = withShippedContent({
           foods: s.foods as Food[],
           inventory: s.inventory ?? [],
           recipes: s.recipes ?? [],
+          plan: s.plan ?? [],
         });
         const foods = [...filled];
         // Re-file everything the app itself categorised. Foods we ship know
@@ -547,6 +548,8 @@ export const useApp = create<AppState>()(
           foods,
           inventory,
           recipes,
+          // The remapped plan, not s.plan — retired snacks have moved.
+          plan,
           events: s.events ?? [],
           history: s.history ?? [],
           manualGroceries: s.manualGroceries ?? [],
@@ -593,6 +596,28 @@ const SHIPPED_FOODS: Record<string, number> = {
   pizzadough: 0, mozzarella: 0, pepperoni: 0,
 };
 
+/**
+ * Snack cards that bundled several things you pick up separately — a string
+ * cheese, some crackers and an apple were never one recipe. Each maps to the
+ * individual item a meal planned from it becomes. Composed dishes are not in
+ * here: a burrito bowl or a stir-fry is one thing you cook, not a bundle.
+ */
+const RETIRED_RECIPES: Record<string, string> = {
+  "tue-s": "proteinshake-s",      // Protein Shake & Apple
+  "wed-s": "stringcheese-s",      // String Cheese, Crackers & Apple
+  "thu-s": "cottagecheese-s",     // Cottage Cheese & Pineapple
+  "fri-s": "proteinshake-s",      // Protein Shake & Almond Butter
+  "sat-s": "apple-s",             // Apple & Peanut Butter
+  "sun-s": "greekyogurt-s",       // Greek Yogurt & Granola
+  "wed-e": "greekyogurt-s",       // Greek Yogurt w/ Honey
+  "mon-e": "cottagecheese-s",     // Cottage Cheese (bedtime)
+  "tue-e": "walnuts-s",           // Handful of Walnuts
+  "thu-e": "trailmix-s",          // Trail Mix
+  "fri-e": "greekyogurt-s",       // Greek Yogurt
+  "sat-e": "nuts-s",              // Mixed Nuts
+  "sun-e": "cottagecheese-s",     // Cottage Cheese
+};
+
 /** Recipes the app has shipped since the first release. */
 const SHIPPED_RECIPES = [
   "overnight-oats", "corn-egg-breakfast", "boursin-pasta-meatballs",
@@ -600,9 +625,14 @@ const SHIPPED_RECIPES = [
   "banana-s", "jerky-s", "fruitstrip-s", "nuts-s",
   "chicken-salad-l", "steak-salad-l", "steak-rice-l",
   "chicken-naan-l", "steak-naan-l",
+  "chicken-noodles-l", "steak-noodles-l",
   "chicken-potato-greenbeans-d", "steak-rice-broccoli-d",
   "chicken-sweetpotato-cabbage-d", "beef-potato-cabbage-d",
   "pizza-night-d",
+  "apple-s", "banana-s", "pineapple-s", "greekyogurt-s", "cottagecheese-s",
+  "stringcheese-s", "crackers-s", "granola-s", "peanutbutter-s",
+  "almondbutter-s", "walnuts-s", "trailmix-s", "proteinshake-s",
+  "jerky-s", "fruitstrip-s", "nuts-s",
 ];
 
 /**
@@ -623,11 +653,12 @@ const CORRECTED_FOODS = ["jerky", "fruitstrip"];
  * only adds what is absent, and only re-reads the two ids above.
  */
 export function withShippedContent(
-  data: Pick<AppData, "foods" | "inventory" | "recipes">,
-): Pick<AppData, "foods" | "inventory" | "recipes"> {
+  data: Pick<AppData, "foods" | "inventory" | "recipes" | "plan">,
+): Pick<AppData, "foods" | "inventory" | "recipes" | "plan"> {
   const foods = [...data.foods];
   const inventory = [...data.inventory];
-  const recipes = [...data.recipes];
+  let recipes = [...data.recipes];
+  let plan = [...(data.plan ?? [])];
 
   for (const [fid, quantity] of Object.entries(SHIPPED_FOODS)) {
     if (foods.some((f) => f.id === fid)) continue;
@@ -656,7 +687,21 @@ export function withShippedContent(
     if (sr) recipes.push(sr);
   }
 
-  return { foods, inventory, recipes };
+  // Retire the bundled snacks and move any meal planned from one onto the
+  // individual item it became, so a day that had a snack still has one.
+  recipes = recipes.filter((r) => !(r.id in RETIRED_RECIPES));
+  plan = plan.map((m) =>
+    m.recipeId in RETIRED_RECIPES
+      ? { ...m, recipeId: RETIRED_RECIPES[m.recipeId] }
+      : m,
+  );
+
+  // Whatever a meal still points at has to exist, or the planner draws a
+  // card with nothing behind it.
+  const known = new Set(recipes.map((r) => r.id));
+  plan = plan.filter((m) => known.has(m.recipeId));
+
+  return { foods, inventory, recipes, plan };
 }
 
 // ---- Household helpers ----
@@ -718,6 +763,7 @@ export function importData(data: Partial<AppData>) {
     foods: data.foods ?? seedData.foods,
     inventory: data.inventory ?? seedData.inventory,
     recipes: data.recipes ?? seedData.recipes,
+    plan: data.plan ?? seedData.plan,
   });
   useApp.setState({
     ...seedData,

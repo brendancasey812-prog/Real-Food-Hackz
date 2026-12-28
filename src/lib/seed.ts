@@ -185,43 +185,30 @@ const recipes: Recipe[] = [
   R("mon-l", "Grilled Chicken & Brown Rice", [["chicken", 8], ["brownrice", 1.5], ["broccoli", 2], ["oliveoil", 1]], ["Grill the chicken.", "Roast broccoli with olive oil.", "Serve over brown rice."]),
   R("mon-s", "Yogurt, Banana & Almonds", [["greekyogurt", 1], ["banana", 1], ["almonds", 1]]),
   R("mon-d", "Baked Salmon & Sweet Potato", [["salmon", 6], ["sweetpotato", 1], ["greens", 2], ["vinaigrette", 1]], ["Bake salmon.", "Bake sweet potato.", "Dress greens with vinaigrette."]),
-  R("mon-e", "Cottage Cheese (bedtime)", [["cottagecheese", 1]]),
   // Tuesday
   R("tue-b", "Greek Yogurt Parfait", [["greekyogurt", 1.5], ["granola", 1.25], ["berries", 0.5]]),
   R("tue-l", "Turkey & Avocado Wrap", [["wrap", 1], ["turkeydeli", 4], ["avocado", 0.5], ["carrots", 1], ["hummus", 2]]),
-  R("tue-s", "Protein Shake & Apple", [["proteinshake", 1], ["apple", 1]]),
   R("tue-d", "Beef Stir-Fry over Rice", [["beef937", 8], ["peppers", 1], ["onion", 0.5], ["broccoli", 1], ["whiterice", 3]], ["Brown the beef.", "Stir-fry with peppers, onion, broccoli.", "Serve over jasmine rice."]),
-  R("tue-e", "Handful of Walnuts", [["walnuts", 1]]),
   // Wednesday
   R("wed-b", "Eggs, Avocado Toast & Orange", [["egg", 4], ["wwbread", 2], ["avocado", 1.5], ["orange", 1]]),
   R("wed-l", "Tuna Salad & Roll", [["tuna", 5], ["greekyogurt", 0.25], ["greens", 2], ["roll", 1], ["grapes", 1]], ["Mix tuna with Greek yogurt.", "Serve over greens with a roll and grapes."]),
-  R("wed-s", "String Cheese, Crackers & Apple", [["stringcheese", 1], ["crackers", 6], ["apple", 1]]),
   R("wed-d", "Chicken Thighs & Quinoa", [["chickenthigh", 8], ["quinoa", 2.5], ["brussels", 1.5]], ["Grill chicken thighs.", "Roast Brussels sprouts.", "Serve with quinoa."]),
-  R("wed-e", "Greek Yogurt w/ Honey", [["greekyogurt", 1], ["honey", 1]]),
   // Thursday
   R("thu-b", "Protein Oatmeal", [["oats", 1.25], ["proteinpowder", 1], ["banana", 1], ["cinnamon", 1], ["milk", 1]], ["Cook oats with milk.", "Stir in protein powder, banana and cinnamon."]),
   R("thu-l", "Turkey Chili & Side Salad", [["groundturkey", 9], ["beans", 2], ["tomatoes", 1], ["greens", 2]], ["Simmer turkey, beans and tomatoes into chili.", "Serve with a side salad."]),
-  R("thu-s", "Cottage Cheese & Pineapple", [["cottagecheese", 1], ["pineapple", 1]]),
   R("thu-d", "Baked Cod & Farro", [["whitefish", 8], ["farro", 2.5], ["greenbeans", 1.5]], ["Bake the cod.", "Steam green beans.", "Serve with farro."]),
-  R("thu-e", "Trail Mix", [["trailmix", 1]]),
   // Friday
   R("fri-b", "Eggs, Turkey Sausage & Muffin", [["egg", 3], ["turkeysausage", 2], ["englishmuffin", 1], ["oj", 0.5]]),
   R("fri-l", "Chicken Burrito Bowl", [["chicken", 6], ["brownrice", 2], ["blackbeans", 1.5], ["salsa", 3], ["cheese", 1], ["greens", 1]]),
-  R("fri-s", "Protein Shake & Almond Butter", [["proteinshake", 1], ["almondbutter", 1]]),
   R("fri-d", "Sirloin, Baked Potato & Asparagus", [["sirloin", 8], ["potato", 1], ["asparagus", 1.5], ["oliveoil", 1]], ["Sear the sirloin.", "Bake the potato.", "Roast asparagus in olive oil."]),
-  R("fri-e", "Greek Yogurt", [["greekyogurt", 1]]),
   // Saturday
   R("sat-b", "Protein Pancakes & Berries", [["oats", 0.75], ["egg", 2], ["proteinpowder", 1], ["banana", 1], ["berries", 0.5]], ["Blend oats, eggs, protein powder and banana.", "Cook as pancakes; top with berries."]),
   R("sat-l", "Chicken Caesar Salad & Roll", [["chicken", 10], ["greens", 3], ["caesar", 2], ["roll", 1]]),
-  R("sat-s", "Apple & Peanut Butter", [["apple", 1], ["peanutbutter", 2]]),
   R("sat-d", "Shrimp & Veggie Stir-Fry", [["shrimp", 8], ["peppers", 1], ["broccoli", 1], ["whiterice", 3], ["sesameoil", 1]], ["Stir-fry shrimp with peppers and broccoli in sesame oil.", "Serve over rice."]),
-  R("sat-e", "Mixed Nuts", [["mixednuts", 1]]),
   // Sunday
   R("sun-b", "Veggie Omelet & Fruit", [["egg", 4], ["spinach", 1], ["mushrooms", 1], ["peppers", 0.5], ["cheese", 1], ["fruitsalad", 1]]),
   R("sun-l", "Grilled Chicken & Roasted Veg", [["chicken", 8], ["rootveg", 1.5], ["brownrice", 2]]),
-  R("sun-s", "Greek Yogurt & Granola", [["greekyogurt", 1], ["granola", 1.25]]),
   R("sun-d", "Roast Chicken & Root Veg", [["chicken", 8], ["rootveg", 2], ["greens", 2]]),
-  R("sun-e", "Cottage Cheese", [["cottagecheese", 1]]),
   // Restored favorites (single-serving)
   R("overnight-oats", "Berry Overnight Oats", [["oats", 0.5], ["oatmilk", 0.75], ["berries", 0.5], ["honey", 1]], ["Combine oats and oat milk in a jar.", "Top with berries and a drizzle of honey.", "Refrigerate overnight."]),
   R("corn-egg-breakfast", "Corn Tortilla & Egg Breakfast", [["corntortillas", 2], ["egg", 2], ["cheese", 1]], ["Scramble the eggs.", "Warm the corn tortillas.", "Fill with egg and cheese."]),
@@ -231,7 +218,22 @@ const recipes: Recipe[] = [
   // Berry Overnight Oats above is the other half of the breakfast pair.
   R("berries-yogurt-b", "Berries & Yogurt", [["greekyogurt", 1], ["berries", 0.75]]),
 
+  // A snack is one thing you pick up, so the bundles are split: a string
+  // cheese is not a recipe with an apple in it. Yogurt, Banana & Almonds
+  // stays whole — that one is a meal. Composed dishes stay whole too.
+  R("apple-s", "Apple", [["apple", 1]]),
   R("banana-s", "Banana", [["banana", 1]]),
+  R("pineapple-s", "Pineapple", [["pineapple", 1]]),
+  R("greekyogurt-s", "Greek Yogurt", [["greekyogurt", 1]]),
+  R("cottagecheese-s", "Cottage Cheese", [["cottagecheese", 1]]),
+  R("stringcheese-s", "String Cheese", [["stringcheese", 1]]),
+  R("crackers-s", "Crackers", [["crackers", 6]]),
+  R("granola-s", "Granola", [["granola", 1.25]]),
+  R("peanutbutter-s", "Peanut Butter", [["peanutbutter", 2]]),
+  R("almondbutter-s", "Almond Butter", [["almondbutter", 1]]),
+  R("walnuts-s", "Walnuts", [["walnuts", 1]]),
+  R("trailmix-s", "Trail Mix", [["trailmix", 1]]),
+  R("proteinshake-s", "Protein Shake", [["proteinshake", 1]]),
   R("jerky-s", "Jerky Stick", [["jerky", 1]]),
   R("fruitstrip-s", "Fruit Strip", [["fruitstrip", 1]]),
   R("nuts-s", "Mixed Nuts", [["mixednuts", 1]]),
@@ -241,6 +243,8 @@ const recipes: Recipe[] = [
   R("steak-rice-l", "Steak & Rice", [["sirloin", 6], ["whiterice", 1.5]], ["Sear the steak and rest it before slicing.", "Serve over jasmine rice."]),
   R("chicken-naan-l", "Chicken & Naan", [["chicken", 6], ["naan", 1]], ["Grill and slice the chicken.", "Warm the naan.", "Serve together."]),
   R("steak-naan-l", "Steak & Naan", [["sirloin", 6], ["naan", 1]], ["Sear the steak and rest it before slicing.", "Warm the naan.", "Serve together."]),
+  R("chicken-noodles-l", "Chicken & Noodles", [["chicken", 6], ["spaghetti", 4]], ["Grill and slice the chicken.", "Boil the noodles until al dente.", "Toss together."]),
+  R("steak-noodles-l", "Steak & Noodles", [["sirloin", 6], ["spaghetti", 4]], ["Sear the steak and rest it before slicing.", "Boil the noodles until al dente.", "Toss together."]),
 
   R("chicken-potato-greenbeans-d", "Chicken, Potato & Green Beans", [["chicken", 8], ["potato", 1], ["greenbeans", 1.5]], ["Roast the chicken.", "Bake the potato.", "Steam the green beans."]),
   R("steak-rice-broccoli-d", "Steak, Rice & Broccoli", [["sirloin", 8], ["whiterice", 1.5], ["broccoli", 1.5]], ["Sear the steak and rest it.", "Steam the broccoli.", "Serve with rice."]),
@@ -303,14 +307,14 @@ const recipes: Recipe[] = [
 
 // Which recipe fills each meal slot, per weekday (Monday = 0 … Sunday = 6).
 const TEMPLATE: Record<number, Record<MealType, string>> = {
-  0: { breakfast: "mon-b", lunch: "mon-l", snack: "mon-s", dinner: "mon-d", extra: "mon-e" },
-  1: { breakfast: "tue-b", lunch: "tue-l", snack: "tue-s", dinner: "tue-d", extra: "tue-e" },
-  2: { breakfast: "wed-b", lunch: "wed-l", snack: "wed-s", dinner: "wed-d", extra: "wed-e" },
-  3: { breakfast: "thu-b", lunch: "thu-l", snack: "thu-s", dinner: "thu-d", extra: "thu-e" },
+  0: { breakfast: "mon-b", lunch: "mon-l", snack: "mon-s", dinner: "mon-d", extra: "cottagecheese-s" },
+  1: { breakfast: "tue-b", lunch: "tue-l", snack: "jerky-s", dinner: "tue-d", extra: "walnuts-s" },
+  2: { breakfast: "wed-b", lunch: "wed-l", snack: "stringcheese-s", dinner: "wed-d", extra: "greekyogurt-s" },
+  3: { breakfast: "thu-b", lunch: "thu-l", snack: "jerky-s", dinner: "thu-d", extra: "trailmix-s" },
   // Friday dinner is pizza night, every week.
-  4: { breakfast: "fri-b", lunch: "fri-l", snack: "fri-s", dinner: "pizza-night-d", extra: "fri-e" },
-  5: { breakfast: "sat-b", lunch: "sat-l", snack: "sat-s", dinner: "sat-d", extra: "sat-e" },
-  6: { breakfast: "sun-b", lunch: "sun-l", snack: "sun-s", dinner: "sun-d", extra: "sun-e" }
+  4: { breakfast: "fri-b", lunch: "fri-l", snack: "fruitstrip-s", dinner: "pizza-night-d", extra: "banana-s" },
+  5: { breakfast: "sat-b", lunch: "sat-l", snack: "nuts-s", dinner: "sat-d", extra: "jerky-s" },
+  6: { breakfast: "sun-b", lunch: "sun-l", snack: "granola-s", dinner: "sun-d", extra: "fruitstrip-s" }
 };
 
 const MEAL_TYPES: MealType[] = ["breakfast", "lunch", "snack", "dinner", "extra"];
