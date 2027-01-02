@@ -144,14 +144,14 @@ export default function Costs() {
             Every ingredient priced per its own unit — recipes, the plan and your grocery list cost themselves from here.
           </p>
         </div>
-        <div className="flex shrink-0 items-start gap-2">
-          <label className="flex h-10 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm md:h-11">
+        <div className="flex min-w-0 items-start gap-2 md:shrink-0">
+          <label className="flex h-10 min-w-0 items-center gap-2 rounded-xl border border-line bg-surface px-3 text-sm md:h-11">
             <StoreIcon size={16} className="text-muted" />
             <select
               value={selectedStoreId}
               onChange={(e) => selectStore(e.target.value)}
               aria-label="Which store's prices to cost against"
-              className="bg-transparent text-sm text-ink-2 outline-none"
+              className="min-w-0 max-w-[46vw] truncate bg-transparent text-sm text-ink-2 outline-none md:max-w-none"
             >
               <option value={BEST_STORE_ID}>Best price — cheapest of your stores</option>
               <option value={BASE_STORE_ID}>Base prices (any store)</option>

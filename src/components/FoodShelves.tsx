@@ -60,6 +60,10 @@ export function FoodShelves({
   const [zone, setZone] = useState<Location | "all">("all");
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState<Set<FoodCategory>>(new Set());
+  // Which shelves the user has opened or shut themselves. Until a shelf is
+  // in here its state is derived, not stored, so the default can depend on
+  // stock without an effect racing the data in to set it.
+  const [touched, setTouched] = useState<Set<FoodCategory>>(new Set());
   const [detail, setDetail] = useState<Food | null>(null);
   // Cooking out of the shelves: tap foods, then turn them into a recipe.
   const [picking, setPicking] = useState(false);
@@ -82,6 +86,8 @@ export function FoodShelves({
   const inline = (layout ?? "grid") === "inline";
   const q = query.trim().toLowerCase();
   const qtyOf = (id: string) => inventory.find((i) => i.foodId === id)?.quantity ?? 0;
+  const shelfHasStock = (key: FoodCategory) =>
+    foods.some((f) => f.category === key && qtyOf(f.id) > 0);
   const buy = (id: string) => buyOf?.(id) ?? 0;
 
   // How much one of each food weighs, worked out once per catalogue change:
@@ -103,17 +109,23 @@ export function FoodShelves({
     })).filter((g) => g.foods.length > 0);
   }, [foods, zone, q]);
 
-  // Shelves start shut, the way a kitchen does — you open the ones you want,
-  // and more than one at a time, since comparing two shelves means having
-  // both open together. A search opens everything, so no match can hide
-  // behind a closed door.
-  const isOpen = (key: FoodCategory) => (q ? true : open.has(key));
-  const toggleOpen = (key: FoodCategory) =>
+  // A shelf with something on it opens itself; an empty one stays shut, so
+  // the page opens on your food rather than on a wall of headings you have
+  // to tap through. Open or shut more than one at a time — comparing two
+  // shelves means having both open — and a search opens everything, so no
+  // match can hide behind a closed door. Once you work a shelf yourself,
+  // your choice sticks whatever is on it.
+  const isOpen = (key: FoodCategory) =>
+    q ? true : touched.has(key) ? open.has(key) : shelfHasStock(key);
+  const toggleOpen = (key: FoodCategory) => {
+    const wasOpen = isOpen(key);
+    setTouched((t) => new Set(t).add(key));
     setOpen((s) => {
       const n = new Set(s);
-      if (n.has(key)) n.delete(key); else n.add(key);
+      if (wasOpen) n.delete(key); else n.add(key);
       return n;
     });
+  };
 
   /** What the shelf header says it holds, in this tab's terms. */
   const summarise = (list: Food[]) => {
@@ -151,12 +163,16 @@ export function FoodShelves({
           ))}
         </div>
 
-        <LayoutPicker
-          layout={layout ?? "grid"}
-          onLayout={setLayout}
-          perRow={tilesPerRow ?? null}
-          onPerRow={setTilesPerRow}
-        />
+        {/* Grid-or-list and how-many-per-row are choices only a wide screen
+            has; on a phone they were two rows of chrome above the food. */}
+        <div className="hidden md:flex">
+          <LayoutPicker
+            layout={layout ?? "grid"}
+            onLayout={setLayout}
+            perRow={tilesPerRow ?? null}
+            onPerRow={setTilesPerRow}
+          />
+        </div>
       </div>
 
         <div className="flex items-center gap-2">
